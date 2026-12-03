@@ -136,7 +136,7 @@
     color: #111827;
   }
   .header-actions { display: flex; gap: 8px; align-items: center; }
-  .back-btn, .view-btn, .reset-btn {
+  .back-btn, .view-btn, .reset-btn, .preset-btn {
     width: auto;
     display: inline-flex;
     align-items: center;
@@ -152,11 +152,14 @@
   .view-btn:hover { background: #d2e3fc; }
   .reset-btn { background: #f3f4f6; color: var(--text-main); border: 1px solid var(--border); padding: 10px 12px; }
   .reset-btn:hover { background: #e5e7eb; }
+  .preset-btn { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; font-weight: 600; }
+  .preset-btn.off { background: #f3f4f6; color: var(--text-muted); border-color: var(--border); }
 
   .top-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .top-bar .search-input { flex: 2; min-width: 180px; margin-bottom: 0; }
   .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
   .filter-bar .filter-select { flex: 1; min-width: 140px; margin-bottom: 0; }
+  .preset-bar { display: none; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
   .counter {
     font-size: 12px;
     font-weight: 600;
@@ -346,6 +349,9 @@
       <input type="text" id="search" class="search-input" placeholder="Быстрый поиск по всем полям...">
       <div class="counter" id="counter">Загрузка...</div>
     </div>
+    <div class="preset-bar" id="preset-bar">
+      <button type="button" class="preset-btn" id="zayavki-default-btn">Сегодня + В работе / Переходящие</button>
+    </div>
     <div class="filter-bar">
       <select id="filter-field" class="filter-select" title="Поле для фильтрации">
         <option value="">Фильтр: выберите поле...</option>
@@ -416,7 +422,23 @@
     "tblIPAdress.MOL": "МОЛ",
     "tblIPAdress.MestoNakhozhdeniya": "Местонахождение",
     "tblIPAdress.Net": "Сеть",
-    "tblIPAdress.NomerOS": "Номер ОС"
+    "tblIPAdress.NomerOS": "Номер ОС",
+
+    "tblZayavki.ZayavkiPodr": "Подразделение",
+    "tblZayavki.ZayavkiDataZayav": "Дата заявки",
+    "tblZayavki.ZayavkiZayavl": "Заявка / Неисправность",
+    "tblZayavki.ZayavkiObyekt": "Объект",
+    "tblZayavki.ZayavkiViborObyekt": "Номер объекта",
+    "tblZayavki.ZayavkiOtKogo": "От кого поступила",
+    "tblZayavki.ZayavkiIspolnitel": "Исполнитель",
+    "tblZayavki.ZayavkiHarakter": "Характер неисправности / Работы",
+    "tblZayavki.ZayavkiVidPovr": "Вид повреждения",
+    "tblZayavki.ZayavkiPozivnoi": "Позывной",
+    "tblZayavki.ZayavkiStatus": "Статус заявки",
+    "tblZayavki.ZayavkiAvtor": "Автор заявки",
+    "tblZayavki.ZayavkiZakril": "Закрыл заявку",
+    "tblZayavki.ZayavkiDataUstran": "Дата устранения",
+    "tblZayavki.ZayavkiPrimechanie": "Примечание"
   };
 
   function getFieldLabel(sheetName, fieldName) {
@@ -437,11 +459,14 @@
   const filterFieldSelect = document.getElementById("filter-field");
   const filterValueSelect = document.getElementById("filter-value");
   const resetFiltersBtn = document.getElementById("reset-filters-btn");
+  const presetBar = document.getElementById("preset-bar");
+  const zayavkiDefaultBtn = document.getElementById("zayavki-default-btn");
 
   let headers = [];
   let rows = [];
   let currentSheet = "";
   let toastTimer = null;
+  let zayavkiDefaultActive = false;
 
   function showToast(msg) {
     toastEl.textContent = msg;
@@ -593,6 +618,59 @@
     return span;
   }
 
+  function isTodayDate(val) {
+    if (!val) return false;
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, "0");
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const yyyy = String(now.getFullYear());
+    const dSlash = `${dd}/${mm}/${yyyy}`;
+    const dDot = `${dd}.${mm}.${yyyy}`;
+    const dIso = `${yyyy}-${mm}-${dd}`;
+    const s = val.trim();
+    return s.startsWith(dSlash) || s.startsWith(dDot) || s.startsWith(dIso);
+  }
+
+  function matchZayavkiDefault(r) {
+    const idxDataZayav = headers.findIndex(h => h.trim() === "ZayavkiDataZayav");
+    const idxStatus = headers.findIndex(h => h.trim() === "ZayavkiStatus");
+    const idxDataUstran = headers.findIndex(h => h.trim() === "ZayavkiDataUstran");
+
+    const dataZayav = idxDataZayav >= 0 ? (r[idxDataZayav] || "") : "";
+    const status = idxStatus >= 0 ? (r[idxStatus] || "").toLowerCase().trim() : "";
+    const dataUstran = idxDataUstran >= 0 ? (r[idxDataUstran] || "") : "";
+
+    const isTodayZayav = isTodayDate(dataZayav);
+    const isActiveStatus =
+      status.includes("в работе") ||
+      status.includes("переходящая заявка (на следующий день)") ||
+      status.includes("переходящ");
+    const isTodayUstran = isTodayDate(dataUstran);
+
+    return isTodayZayav || isActiveStatus || isTodayUstran;
+  }
+
+  function updateZayavkiPresetUI() {
+    if (currentSheet === "tblZayavki") {
+      presetBar.style.display = "flex";
+      if (zayavkiDefaultActive) {
+        zayavkiDefaultBtn.classList.remove("off");
+        zayavkiDefaultBtn.textContent = "Фильтр по умолчанию: Вкл (показать все)";
+      } else {
+        zayavkiDefaultBtn.classList.add("off");
+        zayavkiDefaultBtn.textContent = "Фильтр по умолчанию: Выкл (включить)";
+      }
+    } else {
+      presetBar.style.display = "none";
+    }
+  }
+
+  zayavkiDefaultBtn.addEventListener("click", () => {
+    zayavkiDefaultActive = !zayavkiDefaultActive;
+    updateZayavkiPresetUI();
+    applyFilters();
+  });
+
   function setupFilterFields() {
     filterFieldSelect.innerHTML = '<option value="">Фильтр: выберите поле...</option>';
     filterValueSelect.innerHTML = '<option value="">Все значения</option>';
@@ -646,10 +724,13 @@
     const fieldIdxStr = filterFieldSelect.value;
     const filterVal = filterValueSelect.value;
 
-    const hasActiveFilter = q !== "" || (fieldIdxStr !== "" && filterVal !== "");
+    const hasActiveFilter = q !== "" || (fieldIdxStr !== "" && filterVal !== "") || (currentSheet === "tblZayavki" && zayavkiDefaultActive);
     resetFiltersBtn.style.display = hasActiveFilter ? "inline-flex" : "none";
 
     const filtered = rows.filter(r => {
+      if (currentSheet === "tblZayavki" && zayavkiDefaultActive) {
+        if (!matchZayavkiDefault(r)) return false;
+      }
       if (fieldIdxStr !== "" && filterVal !== "") {
         const cell = (r[Number(fieldIdxStr)] || "").trim();
         if (filterVal === "__EMPTY__") {
@@ -680,6 +761,8 @@
     searchInput.value = "";
     filterFieldSelect.value = "";
     populateFilterValues("");
+    zayavkiDefaultActive = false;
+    updateZayavkiPresetUI();
     applyFilters();
   });
 
@@ -766,6 +849,9 @@
 
   async function openSection(sec) {
     currentSheet = sec.sheet;
+    zayavkiDefaultActive = (sec.sheet === "tblZayavki");
+    updateZayavkiPresetUI();
+
     menuBox.style.display = "none";
     dirBox.style.display = "block";
     document.getElementById("section-title").textContent = sec.title;
