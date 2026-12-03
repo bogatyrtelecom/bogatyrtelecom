@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+й<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Портал Службы телекоммуникаций</title>
+<title>Справочник Службы телекоммуникаций</title>
 <style>
   :root {
     --primary: #1a73e8;
@@ -322,7 +322,7 @@
 <body class="mode-cards">
 
 <form class="card" id="login-box" style="display:none;">
-  <h3>Вход в портал Службы телекоммуникаций</h3>
+  <h3>Вход в справочник Службы телекоммуникаций</h3>
   <div class="error" id="err-msg"></div>
   <input type="email" id="email" autocomplete="username" placeholder="Логин (Email)" required>
   <input type="password" id="password" autocomplete="current-password" placeholder="Пароль" required>
@@ -330,7 +330,7 @@
 </form>
 
 <div class="card" id="menu-box" style="display:none;">
-  <h3>Разделы портала</h3>
+  <h3>Разделы справочника</h3>
   <div class="user-info" id="user-email"></div>
   <div id="sections-list"></div>
   <button type="button" class="logout-btn" id="logout-btn">Выйти</button>
@@ -396,17 +396,15 @@
   const FIELD_LABELS = {
     "tblAbonent.Abonent": "Абонент",
     "tblAbonent.Dolzhnost": "Должность",
-    "tblAbonent.LinDanie": "Линейные данные",
-    "tblAbonent.AdresTel": "Адрес телефона",
+    "tblAbonent.AdresTel": "Адрес абонента",
     "tblAbonent.Kabinet": "Кабинет",
-    "tblAbonent.StrPodr": "Структурное подразделение",
-    "tblAbonent.Otdel": "Отдел",
+    "tblAbonent.StrPodr": "Структурная единица",
+    "tblAbonent.Otdel": "Структурное подразделение",
     "tblAbonent.StatusTel": "Статус телефона",
     "tblAbonent.PravoVihoda": "Право выхода",
     "tblAbonent.TipTel": "Тип телефона",
     "tblAbonent.Primechanie": "Примечание",
-    "tblAbonent.Gruppa": "Группа",
-    "tblAbonent.LinDanieNew": "Линейные данные (новые)",
+    "tblAbonent.LinDanieNew": "Линейные данные (из БД)",
 
     "tblIPAdress.IPAdress": "IP-адрес",
     "tblIPAdress.IP": "IP-адрес",
