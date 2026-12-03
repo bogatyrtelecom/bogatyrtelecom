@@ -526,7 +526,7 @@
     filterValueSelect.disabled = true;
 
     headers.forEach((hName, idx) => {
-      if (/^id$/i.test(hName.trim())) return;
+      if (/^id$/i.test(hName.trim()) || isFieldHidden(currentSheet, hName)) return;
       const opt = document.createElement("option");
       opt.value = String(idx);
       opt.textContent = getFieldLabel(currentSheet, hName);
@@ -635,6 +635,7 @@
     data.forEach(r => {
       const tr = document.createElement("tr");
       headers.forEach((hName, idx) => {
+        if (isFieldHidden(currentSheet, hName)) return;
         const td = document.createElement("td");
         td.appendChild(createCellContent(hName, r[idx] || ""));
         tr.appendChild(td);
@@ -668,7 +669,7 @@
       gridDiv.className = "item-grid";
 
       headers.forEach((hName, idx) => {
-        if (idx === titleIdx || (hasIdCol && idx === 0)) return;
+        if (idx === titleIdx || (hasIdCol && idx === 0) || isFieldHidden(currentSheet, hName)) return;
         const val = r[idx] || "";
         if (!val) return;
 
@@ -738,6 +739,7 @@
       thead.innerHTML = "";
       const trHead = document.createElement("tr");
       headers.forEach(h => {
+        if (isFieldHidden(currentSheet, h)) return;
         const th = document.createElement("th");
         th.textContent = getFieldLabel(currentSheet, h);
         trHead.appendChild(th);
