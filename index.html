@@ -223,6 +223,13 @@
   const STORAGE_KEY = "bt_auth_user";
   const GAS_URL = "https://script.google.com/macros/s/AKfycbyU7cxwlq5tIxRdQbkCbqzZu-qnV0Hsej_CNXNcJO2MDYBRmxdXid85X-nSYHMXyAq0/exec";
 
+    const HIDDEN_FIELDS = {
+    "tblAbonent": ["LinDanie", "Gruppa"],
+    "tblUsers": ["UserPassword", "UserRole", "IIN"]
+  };
+
+  function isFieldHidden(sheetName, fieldName) { const l = HIDDEN_FIELDS[sheetName]; return l ? l.includes((fieldName || "").trim()) : false; }
+
   const SECTIONS = [
     { sheet: "tblAbonent", title: "Рабочие номера" },
     { sheet: "tblIPAdress", title: "IP адреса" },
@@ -690,6 +697,13 @@
   }
 
   async function openSection(sec) {
+    if (sec.sheet === "tblUsers") {
+      const pass = prompt("Введите пароль для доступа в раздел «Сотрудники»:");
+      if (pass !== "350780") {
+        if (pass !== null) alert("Неверный пароль доступа!");
+        return;
+      }
+    }
     currentSheet = sec.sheet;
     zayavkiDefaultActive = (sec.sheet === "tblZayavki");
     updateZayavkiPresetUI();
