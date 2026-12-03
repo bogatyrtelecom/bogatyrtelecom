@@ -6,12 +6,12 @@
 <title>Портал Службы телекоммуникаций</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #f1f3f4; color: #202124; }
-  .card { max-width: 440px; margin: 24px auto; padding: 24px; border: 1px solid #dadce0; border-radius: 8px; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; padding: 16px; background: #f1f3f4; color: #202124; }
+  .card { max-width: 440px; margin: 24px auto; padding: 24px; border: 1px solid #dadce0; border-radius: 10px; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
   h2, h3 { margin-top: 0; margin-bottom: 16px; font-size: 18px; text-align: center; }
-  input[type="email"], input[type="password"], .search-input { width: 100%; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #dadce0; border-radius: 6px; font-size: 15px; outline: none; }
+  input[type="email"], input[type="password"], .search-input { width: 100%; padding: 11px 12px; margin-bottom: 12px; border: 1px solid #dadce0; border-radius: 8px; font-size: 16px; outline: none; }
   input:focus { border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26,115,232,0.15); }
-  button, .nav-btn { display: block; width: 100%; padding: 11px 14px; border: none; border-radius: 6px; background: #1a73e8; color: #fff; font-size: 14px; font-weight: bold; text-align: center; text-decoration: none; cursor: pointer; margin-bottom: 10px; }
+  button, .nav-btn { display: block; width: 100%; padding: 12px 14px; border: none; border-radius: 8px; background: #1a73e8; color: #fff; font-size: 15px; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; margin-bottom: 10px; }
   button:hover, .nav-btn:hover { background: #1557b0; }
   button:disabled { background: #9aa0a6; cursor: not-allowed; }
   .logout-btn { background: #5f6368; margin-top: 16px; margin-bottom: 0; }
@@ -19,38 +19,51 @@
   .error { color: #d93025; font-size: 13px; margin-bottom: 12px; text-align: center; display: none; }
   .user-info { font-size: 13px; color: #5f6368; text-align: center; margin-bottom: 16px; }
 
-  .dir-wrap { max-width: 1150px; margin: 0 auto; background: #fff; border: 1px solid #dadce0; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: none; }
+  .dir-wrap { max-width: 1150px; margin: 0 auto; background: #fff; border: 1px solid #dadce0; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: none; }
   .dir-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
   .dir-title { margin: 0; font-size: 18px; text-align: left; }
-  .back-btn { width: auto; display: inline-block; padding: 8px 14px; margin: 0; background: #5f6368; font-size: 13px; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .back-btn, .view-btn { width: auto; display: inline-block; padding: 8px 12px; margin: 0; font-size: 13px; border-radius: 6px; }
+  .back-btn { background: #5f6368; }
   .back-btn:hover { background: #3c4043; }
-  .top-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+  .view-btn { background: #e8f0fe; color: #1a73e8; font-weight: 600; }
+  .view-btn:hover { background: #d2e3fc; }
+
+  .top-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
   .top-bar .search-input { flex: 1; min-width: 200px; margin-bottom: 0; }
   .counter { font-size: 13px; color: #5f6368; white-space: nowrap; }
-  .table-wrap { overflow-x: auto; max-height: 70vh; border: 1px solid #e0e0e0; border-radius: 6px; }
+
+  /* Десктопная таблица */
+  .table-wrap { overflow-x: auto; max-height: 72vh; border: 1px solid #e0e0e0; border-radius: 8px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
   th { position: sticky; top: 0; background: #f1f3f4; color: #202124; font-weight: bold; padding: 12px; border-bottom: 2px solid #dadce0; z-index: 1; }
   td { padding: 10px 12px; border-bottom: 1px solid #eee; vertical-align: top; }
   tr:hover td { background: #f8f9fa; }
-  .phone-link { color: #1a73e8; font-weight: bold; text-decoration: none; white-space: nowrap; }
+
+  /* Мобильные карточки */
+  .cards-list { display: none; flex-direction: column; gap: 10px; }
+  .item-card { border: 1px solid #e0e0e0; border-radius: 8px; padding: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .item-card-header { font-weight: 700; font-size: 15px; color: #202124; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #f1f3f4; word-break: break-word; }
+  .item-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 4px 0; font-size: 13px; border-bottom: 1px dashed #f1f3f4; }
+  .item-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .item-label { color: #5f6368; font-weight: 600; flex-shrink: 0; max-width: 44%; }
+  .item-val { color: #202124; text-align: right; word-break: break-word; }
+
+  .phone-link { color: #1a73e8; font-weight: 700; text-decoration: none; white-space: nowrap; display: inline-block; padding: 2px 6px; background: #e8f0fe; border-radius: 4px; }
   .phone-link:hover { text-decoration: underline; }
   .status { text-align: center; padding: 24px; color: #5f6368; font-size: 14px; }
 
-  @media (max-width: 680px) {
-    body { padding: 6px; }
+  @media (max-width: 768px) {
+    body { padding: 8px; }
     .card { margin: 12px auto; padding: 18px; }
     .dir-wrap { padding: 12px; }
-    thead { display: none; }
-    table, tbody, tr, td { display: block; width: 100%; }
-    tr { border-bottom: 2px solid #e0e0e0; padding: 8px 4px; }
-    tr:last-child { border-bottom: none; }
-    td { padding: 4px 6px; border: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    td::before { content: attr(data-label); font-weight: bold; color: #5f6368; font-size: 12px; flex-shrink: 0; max-width: 42%; }
-    td > span, td > a { text-align: right; word-break: break-word; }
+    .dir-title { font-size: 16px; }
+    body.mode-cards .table-wrap { display: none; }
+    body.mode-cards .cards-list { display: flex; }
   }
 </style>
 </head>
-<body>
+<body class="mode-cards">
 
 <form class="card" id="login-box" style="display:none;">
   <h3>Вход в портал Службы телекоммуникаций</h3>
@@ -70,18 +83,22 @@
 <div class="dir-wrap" id="dir-box">
   <div class="dir-header">
     <h2 class="dir-title" id="section-title">Раздел</h2>
-    <button type="button" class="back-btn" id="back-btn">← Назад в меню</button>
+    <div class="header-actions">
+      <button type="button" class="view-btn" id="toggle-view-btn" title="Переключить вид">Таблица</button>
+      <button type="button" class="back-btn" id="back-btn">← Меню</button>
+    </div>
   </div>
   <div class="top-bar">
     <input type="text" id="search" class="search-input" placeholder="Поиск по всем полям...">
     <div class="counter" id="counter">Загрузка...</div>
   </div>
-  <div class="table-wrap">
-    <table id="dir-table" style="display:none;">
+  <div class="status" id="status">Загрузка данных...</div>
+  <div class="cards-list" id="cards-list"></div>
+  <div class="table-wrap" id="table-wrap" style="display:none;">
+    <table id="dir-table">
       <thead id="thead"></thead>
       <tbody id="tbody"></tbody>
     </table>
-    <div class="status" id="status">Загрузка данных...</div>
   </div>
 </div>
 
@@ -110,10 +127,16 @@
   const errMsg = document.getElementById("err-msg");
   const userEmailEl = document.getElementById("user-email");
   const sectionsList = document.getElementById("sections-list");
+  const toggleViewBtn = document.getElementById("toggle-view-btn");
 
   let headers = [];
   let rows = [];
   let currentSheet = "";
+
+  toggleViewBtn.addEventListener("click", () => {
+    const isCards = document.body.classList.toggle("mode-cards");
+    toggleViewBtn.textContent = isCards ? "Таблица" : "Карточки";
+  });
 
   SECTIONS.forEach(sec => {
     const btn = document.createElement("button");
@@ -225,40 +248,87 @@
     return h.includes("тел") || h.includes("номер") || h.includes("phone") || h.includes("моб");
   }
 
-  function renderTable(data) {
+  function createCellContent(headerName, cellVal) {
+    if (isPhoneColumn(headerName, currentSheet) && cellVal && /\d{3,}/.test(cellVal)) {
+      const a = document.createElement("a");
+      a.className = "phone-link";
+      a.href = "tel:" + cellVal.replace(/[^+\d]/g, "");
+      a.textContent = cellVal;
+      return a;
+    }
+    const span = document.createElement("span");
+    span.textContent = cellVal;
+    return span;
+  }
+
+  function renderData(data) {
     const tbody = document.getElementById("tbody");
+    const cardsList = document.getElementById("cards-list");
     const counter = document.getElementById("counter");
     tbody.innerHTML = "";
-    counter.textContent = "Найдено записей: " + data.length;
+    cardsList.innerHTML = "";
+    counter.textContent = "Записей: " + data.length;
 
     if (data.length === 0) {
       tbody.innerHTML = '<tr><td colspan="' + headers.length + '" class="status">Ничего не найдено</td></tr>';
+      cardsList.innerHTML = '<div class="status">Ничего не найдено</div>';
       return;
     }
 
-    const frag = document.createDocumentFragment();
+    const tableFrag = document.createDocumentFragment();
+    const cardsFrag = document.createDocumentFragment();
+
     data.forEach(r => {
+      // 1. Строка таблицы (для ПК и режима таблицы)
       const tr = document.createElement("tr");
       headers.forEach((hName, idx) => {
         const td = document.createElement("td");
-        td.setAttribute("data-label", hName);
-        const cell = r[idx] || "";
-        if (isPhoneColumn(hName, currentSheet) && cell && /\d{3,}/.test(cell)) {
-          const a = document.createElement("a");
-          a.className = "phone-link";
-          a.href = "tel:" + cell.replace(/[^+\d]/g, "");
-          a.textContent = cell;
-          td.appendChild(a);
-        } else {
-          const span = document.createElement("span");
-          span.textContent = cell;
-          td.appendChild(span);
-        }
+        td.appendChild(createCellContent(hName, r[idx] || ""));
         tr.appendChild(td);
       });
-      frag.appendChild(tr);
+      tableFrag.appendChild(tr);
+
+      // 2. Карточка (для мобильных устройств)
+      const card = document.createElement("div");
+      card.className = "item-card";
+
+      // Определяем заголовок карточки (первое непустое осмысленное поле, пропуская чистый ID)
+      let titleIdx = 0;
+      if (headers.length > 1 && /^id$/i.test(headers[0].trim())) {
+        titleIdx = 1;
+      }
+      const titleText = r[titleIdx] || ("Запись #" + (r[0] || ""));
+      const cardHeader = document.createElement("div");
+      cardHeader.className = "item-card-header";
+      cardHeader.appendChild(createCellContent(headers[titleIdx] || "", titleText));
+      card.appendChild(cardHeader);
+
+      headers.forEach((hName, idx) => {
+        if (idx === titleIdx) return;
+        const val = r[idx] || "";
+        if (!val) return; // скрываем пустые поля в мобильной карточке
+
+        const rowDiv = document.createElement("div");
+        rowDiv.className = "item-row";
+
+        const labelDiv = document.createElement("div");
+        labelDiv.className = "item-label";
+        labelDiv.textContent = hName;
+
+        const valDiv = document.createElement("div");
+        valDiv.className = "item-val";
+        valDiv.appendChild(createCellContent(hName, val));
+
+        rowDiv.appendChild(labelDiv);
+        rowDiv.appendChild(valDiv);
+        card.appendChild(rowDiv);
+      });
+
+      cardsFrag.appendChild(card);
     });
-    tbody.appendChild(frag);
+
+    tbody.appendChild(tableFrag);
+    cardsList.appendChild(cardsFrag);
   }
 
   async function openSection(sec) {
@@ -267,7 +337,8 @@
     dirBox.style.display = "block";
     document.getElementById("section-title").textContent = sec.title;
     document.getElementById("search").value = "";
-    document.getElementById("dir-table").style.display = "none";
+    document.getElementById("table-wrap").style.display = "none";
+    document.getElementById("cards-list").innerHTML = "";
     const statusEl = document.getElementById("status");
     statusEl.style.display = "block";
     statusEl.textContent = "Загрузка данных из " + sec.sheet + "...";
@@ -298,8 +369,8 @@
       thead.appendChild(trHead);
 
       statusEl.style.display = "none";
-      document.getElementById("dir-table").style.display = "table";
-      renderTable(rows);
+      document.getElementById("table-wrap").style.display = "";
+      renderData(rows);
     } catch (err) {
       statusEl.textContent = err.message;
       document.getElementById("counter").textContent = "Ошибка";
@@ -308,9 +379,9 @@
 
   document.getElementById("search").addEventListener("input", (e) => {
     const q = e.target.value.toLowerCase().trim();
-    if (!q) { renderTable(rows); return; }
+    if (!q) { renderData(rows); return; }
     const filtered = rows.filter(r => r.some(cell => cell.toLowerCase().includes(q)));
-    renderTable(filtered);
+    renderData(filtered);
   });
 </script>
 </body>
