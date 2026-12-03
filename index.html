@@ -5,59 +5,310 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Портал Службы телекоммуникаций</title>
 <style>
+  :root {
+    --primary: #1a73e8;
+    --primary-dark: #1557b0;
+    --primary-soft: #e8f0fe;
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --text-main: #1f2937;
+    --text-muted: #6b7280;
+    --border: #e5e7eb;
+    --radius: 14px;
+    --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  }
   * { box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; padding: 16px; background: #f1f3f4; color: #202124; }
-  .card { max-width: 440px; margin: 24px auto; padding: 24px; border: 1px solid #dadce0; border-radius: 10px; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-  h2, h3 { margin-top: 0; margin-bottom: 16px; font-size: 18px; text-align: center; }
-  input[type="email"], input[type="password"], .search-input { width: 100%; padding: 11px 12px; margin-bottom: 12px; border: 1px solid #dadce0; border-radius: 8px; font-size: 16px; outline: none; }
-  input:focus { border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26,115,232,0.15); }
-  button, .nav-btn { display: block; width: 100%; padding: 12px 14px; border: none; border-radius: 8px; background: #1a73e8; color: #fff; font-size: 15px; font-weight: 600; text-align: center; text-decoration: none; cursor: pointer; margin-bottom: 10px; }
-  button:hover, .nav-btn:hover { background: #1557b0; }
-  button:disabled { background: #9aa0a6; cursor: not-allowed; }
-  .logout-btn { background: #5f6368; margin-top: 16px; margin-bottom: 0; }
-  .logout-btn:hover { background: #3c4043; }
-  .error { color: #d93025; font-size: 13px; margin-bottom: 12px; text-align: center; display: none; }
-  .user-info { font-size: 13px; color: #5f6368; text-align: center; margin-bottom: 16px; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+    margin: 0;
+    padding: 16px;
+    background: var(--bg);
+    color: var(--text-main);
+    -webkit-font-smoothing: antialiased;
+  }
+  .card {
+    max-width: 440px;
+    margin: 24px auto;
+    padding: 28px 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  h2, h3 {
+    margin-top: 0;
+    margin-bottom: 18px;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: center;
+    color: #111827;
+  }
+  input[type="email"], input[type="password"], .search-input {
+    width: 100%;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-size: 16px;
+    background: #f9fafb;
+    color: var(--text-main);
+    outline: none;
+    transition: all 0.15s ease;
+  }
+  input:focus {
+    background: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14);
+  }
+  button, .nav-btn {
+    display: block;
+    width: 100%;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 10px;
+    background: var(--primary);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    margin-bottom: 10px;
+    transition: background 0.15s ease, transform 0.08s ease;
+  }
+  button:hover, .nav-btn:hover { background: var(--primary-dark); }
+  button:active, .nav-btn:active { transform: scale(0.99); }
+  button:disabled { background: #9ca3af; cursor: not-allowed; }
+  .logout-btn { background: #4b5563; margin-top: 18px; margin-bottom: 0; }
+  .logout-btn:hover { background: #374151; }
+  .error {
+    color: #dc2626;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    padding: 10px;
+    font-size: 13px;
+    margin-bottom: 14px;
+    text-align: center;
+    display: none;
+  }
+  .user-info {
+    font-size: 13px;
+    color: var(--text-muted);
+    text-align: center;
+    margin-bottom: 18px;
+    padding: 6px 10px;
+    background: #f3f4f6;
+    border-radius: 8px;
+  }
 
-  .dir-wrap { max-width: 1150px; margin: 0 auto; background: #fff; border: 1px solid #dadce0; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: none; }
-  .dir-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
-  .dir-title { margin: 0; font-size: 18px; text-align: left; }
+  .dir-wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: none;
+  }
+  .sticky-controls {
+    position: sticky;
+    top: 8px;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .dir-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .dir-title {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    text-align: left;
+    color: #111827;
+  }
   .header-actions { display: flex; gap: 8px; align-items: center; }
-  .back-btn, .view-btn { width: auto; display: inline-block; padding: 8px 12px; margin: 0; font-size: 13px; border-radius: 6px; }
-  .back-btn { background: #5f6368; }
-  .back-btn:hover { background: #3c4043; }
-  .view-btn { background: #e8f0fe; color: #1a73e8; font-weight: 600; }
+  .back-btn, .view-btn {
+    width: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 13px;
+    margin: 0;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+  .back-btn { background: #4b5563; }
+  .back-btn:hover { background: #374151; }
+  .view-btn { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
   .view-btn:hover { background: #d2e3fc; }
 
-  .top-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .top-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .top-bar .search-input { flex: 1; min-width: 200px; margin-bottom: 0; }
-  .counter { font-size: 13px; color: #5f6368; white-space: nowrap; }
+  .counter {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 6px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
 
   /* Десктопная таблица */
-  .table-wrap { overflow-x: auto; max-height: 72vh; border: 1px solid #e0e0e0; border-radius: 8px; }
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 72vh;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
   table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
-  th { position: sticky; top: 0; background: #f1f3f4; color: #202124; font-weight: bold; padding: 12px; border-bottom: 2px solid #dadce0; z-index: 1; }
-  td { padding: 10px 12px; border-bottom: 1px solid #eee; vertical-align: top; }
-  tr:hover td { background: #f8f9fa; }
+  th {
+    position: sticky;
+    top: 0;
+    background: #f8fafc;
+    color: #334155;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--border);
+    z-index: 1;
+  }
+  td { padding: 11px 14px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  tr:hover td { background: #f8fafc; }
 
-  /* Мобильные карточки */
-  .cards-list { display: none; flex-direction: column; gap: 10px; }
-  .item-card { border: 1px solid #e0e0e0; border-radius: 8px; padding: 12px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
-  .item-card-header { font-weight: 700; font-size: 15px; color: #202124; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px solid #f1f3f4; word-break: break-word; }
-  .item-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 4px 0; font-size: 13px; border-bottom: 1px dashed #f1f3f4; }
-  .item-row:last-child { border-bottom: none; padding-bottom: 0; }
-  .item-label { color: #5f6368; font-weight: 600; flex-shrink: 0; max-width: 44%; }
-  .item-val { color: #202124; text-align: right; word-break: break-word; }
-
-  .phone-link { color: #1a73e8; font-weight: 700; text-decoration: none; white-space: nowrap; display: inline-block; padding: 2px 6px; background: #e8f0fe; border-radius: 4px; }
-  .phone-link:hover { text-decoration: underline; }
-  .status { text-align: center; padding: 24px; color: #5f6368; font-size: 14px; }
+  /* Современные мобильные карточки */
+  .cards-list { display: none; flex-direction: column; gap: 12px; }
+  .item-card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    transition: transform 0.1s ease, box-shadow 0.15s ease;
+  }
+  .item-card:active { transform: scale(0.995); }
+  .item-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .item-card-title {
+    font-weight: 700;
+    font-size: 16px;
+    line-height: 1.3;
+    color: #111827;
+    word-break: break-word;
+  }
+  .item-badge {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: #f3f4f6;
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .item-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13.5px;
+    line-height: 1.35;
+  }
+  .item-label {
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 500;
+    flex-shrink: 0;
+    max-width: 42%;
+  }
+  .item-val {
+    color: var(--text-main);
+    font-weight: 500;
+    text-align: right;
+    word-break: break-word;
+  }
+  .ip-chip {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 12.5px;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+  }
+  .phone-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #0f5132;
+    background: #d1e7dd;
+    font-weight: 700;
+    font-size: 13.5px;
+    text-decoration: none;
+    white-space: nowrap;
+    padding: 5px 10px;
+    border-radius: 8px;
+    transition: background 0.15s ease;
+  }
+  .phone-link:hover { background: #badbcc; }
+  .status {
+    text-align: center;
+    padding: 28px 16px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f2937;
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; }
 
   @media (max-width: 768px) {
     body { padding: 8px; }
-    .card { margin: 12px auto; padding: 18px; }
-    .dir-wrap { padding: 12px; }
-    .dir-title { font-size: 16px; }
+    .card { margin: 12px auto; padding: 20px 16px; }
+    .sticky-controls { top: 4px; padding: 12px; border-radius: 12px; }
+    .dir-title { font-size: 17px; }
     body.mode-cards .table-wrap { display: none; }
     body.mode-cards .cards-list { display: flex; }
   }
@@ -81,16 +332,18 @@
 </div>
 
 <div class="dir-wrap" id="dir-box">
-  <div class="dir-header">
-    <h2 class="dir-title" id="section-title">Раздел</h2>
-    <div class="header-actions">
-      <button type="button" class="view-btn" id="toggle-view-btn" title="Переключить вид">Таблица</button>
-      <button type="button" class="back-btn" id="back-btn">← Меню</button>
+  <div class="sticky-controls">
+    <div class="dir-header">
+      <h2 class="dir-title" id="section-title">Раздел</h2>
+      <div class="header-actions">
+        <button type="button" class="view-btn" id="toggle-view-btn" title="Переключить вид">Таблица</button>
+        <button type="button" class="back-btn" id="back-btn">← Меню</button>
+      </div>
     </div>
-  </div>
-  <div class="top-bar">
-    <input type="text" id="search" class="search-input" placeholder="Поиск по всем полям...">
-    <div class="counter" id="counter">Загрузка...</div>
+    <div class="top-bar">
+      <input type="text" id="search" class="search-input" placeholder="Поиск по всем полям...">
+      <div class="counter" id="counter">Загрузка...</div>
+    </div>
   </div>
   <div class="status" id="status">Загрузка данных...</div>
   <div class="cards-list" id="cards-list"></div>
@@ -101,6 +354,8 @@
     </table>
   </div>
 </div>
+
+<div class="toast" id="toast">Скопировано</div>
 
 <script>
   const API_KEY = "AIzaSyDZiNtUldf7Wgl_2vTQb4lXwxn3yWFkaec";
@@ -128,10 +383,19 @@
   const userEmailEl = document.getElementById("user-email");
   const sectionsList = document.getElementById("sections-list");
   const toggleViewBtn = document.getElementById("toggle-view-btn");
+  const toastEl = document.getElementById("toast");
 
   let headers = [];
   let rows = [];
   let currentSheet = "";
+  let toastTimer = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
+  }
 
   toggleViewBtn.addEventListener("click", () => {
     const isCards = document.body.classList.toggle("mode-cards");
@@ -248,13 +512,28 @@
     return h.includes("тел") || h.includes("номер") || h.includes("phone") || h.includes("моб");
   }
 
+  function isIPValue(val) {
+    return /^\d{1,3}(\.\d{1,3}){3}(\/\d{1,2})?$/.test(val.trim());
+  }
+
   function createCellContent(headerName, cellVal) {
     if (isPhoneColumn(headerName, currentSheet) && cellVal && /\d{3,}/.test(cellVal)) {
       const a = document.createElement("a");
       a.className = "phone-link";
       a.href = "tel:" + cellVal.replace(/[^+\d]/g, "");
-      a.textContent = cellVal;
+      a.textContent = "📞 " + cellVal;
       return a;
+    }
+    if (cellVal && isIPValue(cellVal)) {
+      const code = document.createElement("span");
+      code.className = "ip-chip";
+      code.textContent = cellVal;
+      code.title = "Нажмите, чтобы скопировать";
+      code.addEventListener("click", () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(cellVal);
+        showToast("Скопировано: " + cellVal);
+      });
+      return code;
     }
     const span = document.createElement("span");
     span.textContent = cellVal;
@@ -267,7 +546,7 @@
     const counter = document.getElementById("counter");
     tbody.innerHTML = "";
     cardsList.innerHTML = "";
-    counter.textContent = "Записей: " + data.length;
+    counter.textContent = "Найдено: " + data.length;
 
     if (data.length === 0) {
       tbody.innerHTML = '<tr><td colspan="' + headers.length + '" class="status">Ничего не найдено</td></tr>';
@@ -279,7 +558,7 @@
     const cardsFrag = document.createDocumentFragment();
 
     data.forEach(r => {
-      // 1. Строка таблицы (для ПК и режима таблицы)
+      // Таблица для ПК
       const tr = document.createElement("tr");
       headers.forEach((hName, idx) => {
         const td = document.createElement("td");
@@ -288,25 +567,37 @@
       });
       tableFrag.appendChild(tr);
 
-      // 2. Карточка (для мобильных устройств)
+      // Современная карточка для мобильных
       const card = document.createElement("div");
       card.className = "item-card";
 
-      // Определяем заголовок карточки (первое непустое осмысленное поле, пропуская чистый ID)
-      let titleIdx = 0;
-      if (headers.length > 1 && /^id$/i.test(headers[0].trim())) {
-        titleIdx = 1;
-      }
+      const hasIdCol = headers.length > 1 && /^id$/i.test(headers[0].trim());
+      const titleIdx = hasIdCol ? 1 : 0;
       const titleText = r[titleIdx] || ("Запись #" + (r[0] || ""));
-      const cardHeader = document.createElement("div");
-      cardHeader.className = "item-card-header";
-      cardHeader.appendChild(createCellContent(headers[titleIdx] || "", titleText));
-      card.appendChild(cardHeader);
+
+      const topDiv = document.createElement("div");
+      topDiv.className = "item-card-top";
+
+      const titleDiv = document.createElement("div");
+      titleDiv.className = "item-card-title";
+      titleDiv.appendChild(createCellContent(headers[titleIdx] || "", titleText));
+      topDiv.appendChild(titleDiv);
+
+      if (hasIdCol && r[0]) {
+        const badge = document.createElement("span");
+        badge.className = "item-badge";
+        badge.textContent = "#" + r[0];
+        topDiv.appendChild(badge);
+      }
+      card.appendChild(topDiv);
+
+      const gridDiv = document.createElement("div");
+      gridDiv.className = "item-grid";
 
       headers.forEach((hName, idx) => {
-        if (idx === titleIdx) return;
+        if (idx === titleIdx || (hasIdCol && idx === 0)) return;
         const val = r[idx] || "";
-        if (!val) return; // скрываем пустые поля в мобильной карточке
+        if (!val) return;
 
         const rowDiv = document.createElement("div");
         rowDiv.className = "item-row";
@@ -321,9 +612,10 @@
 
         rowDiv.appendChild(labelDiv);
         rowDiv.appendChild(valDiv);
-        card.appendChild(rowDiv);
+        gridDiv.appendChild(rowDiv);
       });
 
+      card.appendChild(gridDiv);
       cardsFrag.appendChild(card);
     });
 
