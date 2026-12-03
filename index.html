@@ -43,19 +43,19 @@
     text-align: center;
     color: #111827;
   }
-  input[type="email"], input[type="password"], .search-input {
+  input[type="email"], input[type="password"], .search-input, .filter-select {
     width: 100%;
-    padding: 12px 14px;
+    padding: 11px 14px;
     margin-bottom: 12px;
     border: 1.5px solid var(--border);
     border-radius: 10px;
-    font-size: 16px;
+    font-size: 15px;
     background: #f9fafb;
     color: var(--text-main);
     outline: none;
     transition: all 0.15s ease;
   }
-  input:focus {
+  input:focus, .filter-select:focus {
     background: #fff;
     border-color: var(--primary);
     box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14);
@@ -136,7 +136,7 @@
     color: #111827;
   }
   .header-actions { display: flex; gap: 8px; align-items: center; }
-  .back-btn, .view-btn {
+  .back-btn, .view-btn, .reset-btn {
     width: auto;
     display: inline-flex;
     align-items: center;
@@ -150,9 +150,13 @@
   .back-btn:hover { background: #374151; }
   .view-btn { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
   .view-btn:hover { background: #d2e3fc; }
+  .reset-btn { background: #f3f4f6; color: var(--text-main); border: 1px solid var(--border); padding: 10px 12px; }
+  .reset-btn:hover { background: #e5e7eb; }
 
-  .top-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-  .top-bar .search-input { flex: 1; min-width: 200px; margin-bottom: 0; }
+  .top-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .top-bar .search-input { flex: 2; min-width: 180px; margin-bottom: 0; }
+  .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+  .filter-bar .filter-select { flex: 1; min-width: 140px; margin-bottom: 0; }
   .counter {
     font-size: 12px;
     font-weight: 600;
@@ -339,8 +343,17 @@
       </div>
     </div>
     <div class="top-bar">
-      <input type="text" id="search" class="search-input" placeholder="Поиск по всем полям...">
+      <input type="text" id="search" class="search-input" placeholder="Быстрый поиск по всем полям...">
       <div class="counter" id="counter">Загрузка...</div>
+    </div>
+    <div class="filter-bar">
+      <select id="filter-field" class="filter-select" title="Поле для фильтрации">
+        <option value="">Фильтр: выберите поле...</option>
+      </select>
+      <select id="filter-value" class="filter-select" title="Значение фильтра" disabled>
+        <option value="">Все значения</option>
+      </select>
+      <button type="button" class="reset-btn" id="reset-filters-btn" title="Сбросить фильтр и поиск" style="display:none;">✕</button>
     </div>
   </div>
   <div class="status" id="status">Загрузка данных...</div>
@@ -387,7 +400,23 @@
     "tblAbonent.TipTel": "Тип телефона",
     "tblAbonent.Primechanie": "Примечание",
     "tblAbonent.Gruppa": "Группа",
-    "tblAbonent.LinDanieNew": "Линейные данные (новые)"
+    "tblAbonent.LinDanieNew": "Линейные данные (новые)",
+
+    "tblIPAdress.IPAdress": "IP-адрес",
+    "tblIPAdress.IP": "IP-адрес",
+    "tblIPAdress.Status": "Статус",
+    "tblIPAdress.Obyekt": "Объект",
+    "tblIPAdress.NaimenovaniyeOborudovaniya": "Наименование оборудования",
+    "tblIPAdress.NomerTelefona": "Номер телефона",
+    "tblIPAdress.Maska": "Маска / Шлюз",
+    "tblIPAdress.SIPServer": "SIP-сервер",
+    "tblIPAdress.Primechaniye": "Примечание",
+    "tblIPAdress.SN": "Серийный номер",
+    "tblIPAdress.MAC": "MAC-адрес",
+    "tblIPAdress.MOL": "МОЛ",
+    "tblIPAdress.MestoNakhozhdeniya": "Местонахождение",
+    "tblIPAdress.Net": "Сеть",
+    "tblIPAdress.NomerOS": "Номер ОС"
   };
 
   function getFieldLabel(sheetName, fieldName) {
@@ -404,6 +433,10 @@
   const sectionsList = document.getElementById("sections-list");
   const toggleViewBtn = document.getElementById("toggle-view-btn");
   const toastEl = document.getElementById("toast");
+  const searchInput = document.getElementById("search");
+  const filterFieldSelect = document.getElementById("filter-field");
+  const filterValueSelect = document.getElementById("filter-value");
+  const resetFiltersBtn = document.getElementById("reset-filters-btn");
 
   let headers = [];
   let rows = [];
@@ -560,6 +593,96 @@
     return span;
   }
 
+  function setupFilterFields() {
+    filterFieldSelect.innerHTML = '<option value="">Фильтр: выберите поле...</option>';
+    filterValueSelect.innerHTML = '<option value="">Все значения</option>';
+    filterValueSelect.disabled = true;
+
+    headers.forEach((hName, idx) => {
+      if (/^id$/i.test(hName.trim())) return;
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = getFieldLabel(currentSheet, hName);
+      filterFieldSelect.appendChild(opt);
+    });
+  }
+
+  function populateFilterValues(colIdx) {
+    filterValueSelect.innerHTML = '<option value="">Все значения</option>';
+    if (colIdx === "") {
+      filterValueSelect.disabled = true;
+      return;
+    }
+    const idx = Number(colIdx);
+    const uniqueVals = new Set();
+    let hasEmpty = false;
+
+    rows.forEach(r => {
+      const v = (r[idx] || "").trim();
+      if (v) uniqueVals.add(v);
+      else hasEmpty = true;
+    });
+
+    const sorted = Array.from(uniqueVals).sort((a, b) => a.localeCompare(b, "ru", { numeric: true }));
+    sorted.forEach(val => {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = val.length > 60 ? val.slice(0, 57) + "..." : val;
+      filterValueSelect.appendChild(opt);
+    });
+
+    if (hasEmpty) {
+      const emptyOpt = document.createElement("option");
+      emptyOpt.value = "__EMPTY__";
+      emptyOpt.textContent = "(Пусто)";
+      filterValueSelect.appendChild(emptyOpt);
+    }
+
+    filterValueSelect.disabled = false;
+  }
+
+  function applyFilters() {
+    const q = searchInput.value.toLowerCase().trim();
+    const fieldIdxStr = filterFieldSelect.value;
+    const filterVal = filterValueSelect.value;
+
+    const hasActiveFilter = q !== "" || (fieldIdxStr !== "" && filterVal !== "");
+    resetFiltersBtn.style.display = hasActiveFilter ? "inline-flex" : "none";
+
+    const filtered = rows.filter(r => {
+      if (fieldIdxStr !== "" && filterVal !== "") {
+        const cell = (r[Number(fieldIdxStr)] || "").trim();
+        if (filterVal === "__EMPTY__") {
+          if (cell !== "") return false;
+        } else if (cell !== filterVal) {
+          return false;
+        }
+      }
+      if (q !== "") {
+        const matchSearch = r.some(cell => (cell || "").toLowerCase().includes(q));
+        if (!matchSearch) return false;
+      }
+      return true;
+    });
+
+    renderData(filtered);
+  }
+
+  filterFieldSelect.addEventListener("change", () => {
+    populateFilterValues(filterFieldSelect.value);
+    applyFilters();
+  });
+
+  filterValueSelect.addEventListener("change", applyFilters);
+  searchInput.addEventListener("input", applyFilters);
+
+  resetFiltersBtn.addEventListener("click", () => {
+    searchInput.value = "";
+    filterFieldSelect.value = "";
+    populateFilterValues("");
+    applyFilters();
+  });
+
   function renderData(data) {
     const tbody = document.getElementById("tbody");
     const cardsList = document.getElementById("cards-list");
@@ -646,7 +769,8 @@
     menuBox.style.display = "none";
     dirBox.style.display = "block";
     document.getElementById("section-title").textContent = sec.title;
-    document.getElementById("search").value = "";
+    searchInput.value = "";
+    resetFiltersBtn.style.display = "none";
     document.getElementById("table-wrap").style.display = "none";
     document.getElementById("cards-list").innerHTML = "";
     const statusEl = document.getElementById("status");
@@ -678,21 +802,15 @@
       });
       thead.appendChild(trHead);
 
+      setupFilterFields();
       statusEl.style.display = "none";
       document.getElementById("table-wrap").style.display = "";
-      renderData(rows);
+      applyFilters();
     } catch (err) {
       statusEl.textContent = err.message;
       document.getElementById("counter").textContent = "Ошибка";
     }
   }
-
-  document.getElementById("search").addEventListener("input", (e) => {
-    const q = e.target.value.toLowerCase().trim();
-    if (!q) { renderData(rows); return; }
-    const filtered = rows.filter(r => r.some(cell => cell.toLowerCase().includes(q)));
-    renderData(filtered);
-  });
 </script>
 </body>
 </html>
