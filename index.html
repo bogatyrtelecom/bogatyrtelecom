@@ -6,165 +6,212 @@
 <title>Портал Службы телекоммуникаций</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: Arial, sans-serif; margin: 0; padding: 12px; background: #f8f9fa; color: #202124; }
-  .card { max-width: 420px; margin: 24px auto; padding: 24px; border: 1px solid #dadce0; border-radius: 8px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-  h3 { margin-top: 0; margin-bottom: 16px; font-size: 18px; text-align: center; }
-  input[type="email"], input[type="password"] { width: 100%; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #dadce0; border-radius: 4px; font-size: 14px; }
-  button { display: block; width: 100%; padding: 11px; border: none; border-radius: 4px; background: #1a73e8; color: #fff; font-size: 14px; font-weight: bold; text-align: center; cursor: pointer; margin-bottom: 10px; }
-  button:hover { background: #1557b0; }
+  body { font-family: Arial, sans-serif; margin: 0; padding: 16px; background: #f1f3f4; color: #202124; }
+  .card { max-width: 440px; margin: 24px auto; padding: 24px; border: 1px solid #dadce0; border-radius: 8px; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  h2, h3 { margin-top: 0; margin-bottom: 16px; font-size: 18px; text-align: center; }
+  input[type="email"], input[type="password"], .search-input { width: 100%; padding: 10px 12px; margin-bottom: 12px; border: 1px solid #dadce0; border-radius: 6px; font-size: 15px; outline: none; }
+  input:focus { border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26,115,232,0.15); }
+  button, .nav-btn { display: block; width: 100%; padding: 11px 14px; border: none; border-radius: 6px; background: #1a73e8; color: #fff; font-size: 14px; font-weight: bold; text-align: center; text-decoration: none; cursor: pointer; margin-bottom: 10px; }
+  button:hover, .nav-btn:hover { background: #1557b0; }
   button:disabled { background: #9aa0a6; cursor: not-allowed; }
   .logout-btn { background: #5f6368; margin-top: 16px; margin-bottom: 0; }
   .logout-btn:hover { background: #3c4043; }
   .error { color: #d93025; font-size: 13px; margin-bottom: 12px; text-align: center; display: none; }
   .user-info { font-size: 13px; color: #5f6368; text-align: center; margin-bottom: 16px; }
 
-  .wrap { max-width: 1100px; margin: 0 auto; background: #fff; border: 1px solid #dadce0; border-radius: 8px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; }
-  .back-btn { width: auto; display: inline-block; padding: 8px 14px; background: #5f6368; color: #fff; border: none; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; margin: 0; }
+  .dir-wrap { max-width: 1150px; margin: 0 auto; background: #fff; border: 1px solid #dadce0; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: none; }
+  .dir-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .dir-title { margin: 0; font-size: 18px; text-align: left; }
+  .back-btn { width: auto; display: inline-block; padding: 8px 14px; margin: 0; background: #5f6368; font-size: 13px; }
   .back-btn:hover { background: #3c4043; }
-  .search-input { width: 100%; padding: 10px 12px; border: 1px solid #dadce0; border-radius: 6px; font-size: 16px; outline: none; margin-bottom: 12px; }
-  .search-input:focus { border-color: #1a73e8; box-shadow: 0 0 0 2px rgba(26,115,232,0.15); }
-  .counter { font-size: 13px; color: #5f6368; }
-  .table-wrap { max-height: 78vh; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 6px; }
+  .top-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
+  .top-bar .search-input { flex: 1; min-width: 200px; margin-bottom: 0; }
+  .counter { font-size: 13px; color: #5f6368; white-space: nowrap; }
+  .table-wrap { overflow-x: auto; max-height: 70vh; border: 1px solid #e0e0e0; border-radius: 6px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
-  th { position: sticky; top: 0; background: #f1f3f4; color: #202124; font-weight: bold; padding: 10px; border-bottom: 2px solid #dadce0; z-index: 1; }
-  td { padding: 10px; border-bottom: 1px solid #eee; vertical-align: top; word-break: break-word; }
+  th { position: sticky; top: 0; background: #f1f3f4; color: #202124; font-weight: bold; padding: 12px; border-bottom: 2px solid #dadce0; z-index: 1; }
+  td { padding: 10px 12px; border-bottom: 1px solid #eee; vertical-align: top; }
   tr:hover td { background: #f8f9fa; }
-  .phone-link { color: #1a73e8; font-weight: bold; text-decoration: none; font-size: 15px; display: inline-block; padding: 2px 0; }
-  .status { text-align: center; padding: 24px 12px; color: #5f6368; font-size: 14px; }
+  .phone-link { color: #1a73e8; font-weight: bold; text-decoration: none; white-space: nowrap; }
+  .phone-link:hover { text-decoration: underline; }
+  .status { text-align: center; padding: 24px; color: #5f6368; font-size: 14px; }
 
   @media (max-width: 680px) {
     body { padding: 6px; }
-    .wrap { padding: 10px; }
+    .card { margin: 12px auto; padding: 18px; }
+    .dir-wrap { padding: 12px; }
     thead { display: none; }
     table, tbody, tr, td { display: block; width: 100%; }
     tr { border-bottom: 2px solid #e0e0e0; padding: 8px 4px; }
     tr:last-child { border-bottom: none; }
     td { padding: 4px 6px; border: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     td::before { content: attr(data-label); font-weight: bold; color: #5f6368; font-size: 12px; flex-shrink: 0; max-width: 42%; }
-    td > span, td > a { text-align: right; }
+    td > span, td > a { text-align: right; word-break: break-word; }
   }
 </style>
 </head>
 <body>
 
-<form class="card" id="login-box" onsubmit="event.preventDefault(); doLogin();">
+<form class="card" id="login-box" style="display:none;">
   <h3>Вход в портал Службы телекоммуникаций</h3>
   <div class="error" id="err-msg"></div>
-  <input type="email" id="email" name="email" autocomplete="username" placeholder="Логин (Email)" required>
-  <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Пароль" required>
+  <input type="email" id="email" autocomplete="username" placeholder="Логин (Email)" required>
+  <input type="password" id="password" autocomplete="current-password" placeholder="Пароль" required>
   <button type="submit" id="login-btn">Войти</button>
 </form>
 
 <div class="card" id="menu-box" style="display:none;">
   <h3>Разделы портала</h3>
   <div class="user-info" id="user-email"></div>
-  <button type="button" onclick="openDir()">Телефонный справочник</button>
-  <button type="button" class="logout-btn" onclick="doLogout()">Выйти</button>
+  <div id="sections-list"></div>
+  <button type="button" class="logout-btn" id="logout-btn">Выйти</button>
 </div>
 
-<div class="wrap" id="dir-box" style="display:none;">
-  <div class="nav-row">
-    <button type="button" class="back-btn" onclick="backToMenu()">← Назад в меню</button>
+<div class="dir-wrap" id="dir-box">
+  <div class="dir-header">
+    <h2 class="dir-title" id="section-title">Раздел</h2>
+    <button type="button" class="back-btn" id="back-btn">← Назад в меню</button>
+  </div>
+  <div class="top-bar">
+    <input type="text" id="search" class="search-input" placeholder="Поиск по всем полям...">
     <div class="counter" id="counter">Загрузка...</div>
   </div>
-  <input type="text" id="search" class="search-input" placeholder="Поиск: номер, ФИО, должность, адрес..." oninput="filterRows()">
   <div class="table-wrap">
     <table id="dir-table" style="display:none;">
       <thead id="thead"></thead>
       <tbody id="tbody"></tbody>
     </table>
-    <div class="status" id="status">Загрузка данных из справочника...</div>
+    <div class="status" id="status">Загрузка данных...</div>
   </div>
 </div>
 
 <script>
-  var API_KEY = "AIzaSyDZiNtUldf7Wgl_2vTQb4lXwxn3yWFkaec";
-  var CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRzEVSRnwuulgG6bUUymQpS9dEF0O0ddi7qWBRBMRNgUKUfKBC-HKVX5kOypXi8da_SS1kMq6ITYCEj/pub?gid=1697375288&single=true&output=csv";
+  const API_KEY = "AIzaSyDZiNtUldf7Wgl_2vTQb4lXwxn3yWFkaec";
+  const STORAGE_KEY = "bt_auth_user";
+  const GAS_URL = "https://script.google.com/macros/s/AKfycbyU7cxwlq5tIxRdQbkCbqzZu-qnV0Hsej_CNXNcJO2MDYBRmxdXid85X-nSYHMXyAq0/exec";
 
-  var activeUserEmail = null;
-  var headers = [];
-  var rows = [];
-  var dirLoaded = false;
+  const SECTIONS = [
+    { sheet: "tblAbonent", title: "Рабочие номера" },
+    { sheet: "tblIPAdress", title: "IP адреса" },
+    { sheet: "tblCROSSPBX", title: "Станционные данные" },
+    { sheet: "tblCROSS", title: "Линейные данные" },
+    { sheet: "tblOpticCROSS", title: "Оптические данные" },
+    { sheet: "tblMobileNumbers", title: "Мобильные номера" },
+    { sheet: "tblInternet", title: "Данные по интернету" },
+    { sheet: "tblZayavki", title: "Заявки" },
+    { sheet: "tblTO", title: "ТО" },
+    { sheet: "tblRouters", title: "Передвижения" },
+    { sheet: "tblUsers", title: "Сотрудники" }
+  ];
 
-  function showScreen(screen) {
-    document.getElementById("login-box").style.display = (screen === "login") ? "block" : "none";
-    document.getElementById("menu-box").style.display = (screen === "menu") ? "block" : "none";
-    document.getElementById("dir-box").style.display = (screen === "dir") ? "block" : "none";
+  const loginBox = document.getElementById("login-box");
+  const menuBox = document.getElementById("menu-box");
+  const dirBox = document.getElementById("dir-box");
+  const errMsg = document.getElementById("err-msg");
+  const userEmailEl = document.getElementById("user-email");
+  const sectionsList = document.getElementById("sections-list");
+
+  let headers = [];
+  let rows = [];
+  let currentSheet = "";
+
+  SECTIONS.forEach(sec => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "nav-btn";
+    btn.textContent = sec.title;
+    btn.addEventListener("click", () => openSection(sec));
+    sectionsList.appendChild(btn);
+  });
+
+  function showLogin() {
+    loginBox.style.display = "block";
+    menuBox.style.display = "none";
+    dirBox.style.display = "none";
   }
 
-  function doLogin() {
-    var email = document.getElementById("email").value.trim();
-    var pass = document.getElementById("password").value;
-    var errMsg = document.getElementById("err-msg");
-    var btn = document.getElementById("login-btn");
+  function showMenu(email) {
+    loginBox.style.display = "none";
+    dirBox.style.display = "none";
+    menuBox.style.display = "block";
+    userEmailEl.textContent = "Вы вошли как: " + email;
+  }
 
+  function getSavedUser() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) { return null; }
+  }
+
+  function setSavedUser(data) {
+    try {
+      if (data) localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  const saved = getSavedUser();
+  if (saved && saved.email) {
+    showMenu(saved.email);
+  } else {
+    showLogin();
+  }
+
+  loginBox.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const btn = document.getElementById("login-btn");
     errMsg.style.display = "none";
-    if (!email || !pass) {
-      errMsg.textContent = "Введите логин и пароль";
-      errMsg.style.display = "block";
-      return;
-    }
-
     btn.disabled = true;
     btn.textContent = "Вход...";
 
-    fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + API_KEY, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email, password: pass, returnSecureToken: true })
-    })
-    .then(function(r) { return r.json(); })
-    .then(function(data) {
-      btn.disabled = false;
-      btn.textContent = "Войти";
-      if (data.error) {
-        errMsg.textContent = "Ошибка входа: " + data.error.message;
-        errMsg.style.display = "block";
-      } else {
-        activeUserEmail = data.email;
-        localStorage.setItem("bt_auth_user", data.email);
-        document.getElementById("user-email").textContent = "Вы вошли как: " + data.email;
-        showScreen("menu");
+    try {
+      const resp = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + API_KEY, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email, password: password, returnSecureToken: true })
+      });
+      const data = await resp.json();
+      if (!resp.ok) {
+        const msg = (data.error && data.error.message) ? data.error.message : "Ошибка авторизации";
+        throw new Error(msg);
       }
-    })
-    .catch(function(e) {
+      setSavedUser({ email: data.email, idToken: data.idToken });
+      showMenu(data.email);
+    } catch (err) {
+      errMsg.textContent = "Неверный логин или пароль (" + err.message + ")";
+      errMsg.style.display = "block";
+    } finally {
       btn.disabled = false;
       btn.textContent = "Войти";
-      errMsg.textContent = "Ошибка сети: " + e.message;
-      errMsg.style.display = "block";
-    });
-  }
+    }
+  });
 
-  function doLogout() {
-    activeUserEmail = null;
-    localStorage.removeItem("bt_auth_user");
-    document.getElementById("password").value = "";
-    showScreen("login");
-  }
+  document.getElementById("logout-btn").addEventListener("click", () => {
+    setSavedUser(null);
+    showLogin();
+  });
 
-  function openDir() {
-    if (!activeUserEmail) { showScreen("login"); return; }
-    showScreen("dir");
-    if (!dirLoaded) initDir();
-  }
-
-  function backToMenu() {
-    if (!activeUserEmail) { showScreen("login"); return; }
-    showScreen("menu");
-  }
+  document.getElementById("back-btn").addEventListener("click", () => {
+    const u = getSavedUser();
+    if (u && u.email) showMenu(u.email);
+    else showLogin();
+  });
 
   function parseCSV(text) {
-    var res = [], row = [], val = "", inQuotes = false;
-    for (var i = 0; i < text.length; i++) {
-      var ch = text[i], next = text[i + 1];
+    const res = [];
+    let row = [], val = "", inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i], next = text[i + 1];
       if (ch === '"' && inQuotes && next === '"') { val += '"'; i++; }
       else if (ch === '"') { inQuotes = !inQuotes; }
       else if (ch === ',' && !inQuotes) { row.push(val.trim()); val = ""; }
       else if ((ch === '\n' || ch === '\r') && !inQuotes) {
         if (ch === '\r' && next === '\n') i++;
         row.push(val.trim());
-        if (row.some(function(c) { return c !== ""; })) res.push(row);
+        if (row.some(c => c !== "")) res.push(row);
         row = []; val = "";
       } else { val += ch; }
     }
@@ -172,30 +219,38 @@
     return res;
   }
 
-  function render(data) {
-    var tbody = document.getElementById("tbody");
-    var counter = document.getElementById("counter");
+  function isPhoneColumn(headerName, sheetName) {
+    if (sheetName !== "tblAbonent" && sheetName !== "tblMobileNumbers") return false;
+    const h = headerName.toLowerCase();
+    return h.includes("тел") || h.includes("номер") || h.includes("phone") || h.includes("моб");
+  }
+
+  function renderTable(data) {
+    const tbody = document.getElementById("tbody");
+    const counter = document.getElementById("counter");
     tbody.innerHTML = "";
-    counter.textContent = "Записей: " + data.length;
+    counter.textContent = "Найдено записей: " + data.length;
+
     if (data.length === 0) {
       tbody.innerHTML = '<tr><td colspan="' + headers.length + '" class="status">Ничего не найдено</td></tr>';
       return;
     }
-    var frag = document.createDocumentFragment();
-    data.forEach(function(r) {
-      var tr = document.createElement("tr");
-      headers.forEach(function(h, idx) {
-        var td = document.createElement("td");
-        td.setAttribute("data-label", h);
-        var cell = r[idx] || "";
-        if (idx === 1 && cell) {
-          var a = document.createElement("a");
+
+    const frag = document.createDocumentFragment();
+    data.forEach(r => {
+      const tr = document.createElement("tr");
+      headers.forEach((hName, idx) => {
+        const td = document.createElement("td");
+        td.setAttribute("data-label", hName);
+        const cell = r[idx] || "";
+        if (isPhoneColumn(hName, currentSheet) && cell && /\d{3,}/.test(cell)) {
+          const a = document.createElement("a");
           a.className = "phone-link";
           a.href = "tel:" + cell.replace(/[^+\d]/g, "");
           a.textContent = cell;
           td.appendChild(a);
         } else {
-          var span = document.createElement("span");
+          const span = document.createElement("span");
           span.textContent = cell;
           td.appendChild(span);
         }
@@ -206,51 +261,57 @@
     tbody.appendChild(frag);
   }
 
-  function initDir() {
-    fetch(CSV_URL)
-      .then(function(resp) {
-        if (!resp.ok) throw new Error("HTTP " + resp.status);
-        return resp.text();
-      })
-      .then(function(text) {
-        var parsed = parseCSV(text);
-        if (parsed.length < 2) throw new Error("Пустая таблица");
-        headers = parsed[0];
-        rows = parsed.slice(1);
-        var thead = document.getElementById("thead");
-        thead.innerHTML = "";
-        var trHead = document.createElement("tr");
-        headers.forEach(function(h) {
-          var th = document.createElement("th");
-          th.textContent = h;
-          trHead.appendChild(th);
-        });
-        thead.appendChild(trHead);
-        document.getElementById("status").style.display = "none";
-        document.getElementById("dir-table").style.display = "table";
-        dirLoaded = true;
-        render(rows);
-      })
-      .catch(function(e) {
-        document.getElementById("status").textContent = "Ошибка загрузки: " + e.message;
-        document.getElementById("counter").textContent = "Ошибка";
+  async function openSection(sec) {
+    currentSheet = sec.sheet;
+    menuBox.style.display = "none";
+    dirBox.style.display = "block";
+    document.getElementById("section-title").textContent = sec.title;
+    document.getElementById("search").value = "";
+    document.getElementById("dir-table").style.display = "none";
+    const statusEl = document.getElementById("status");
+    statusEl.style.display = "block";
+    statusEl.textContent = "Загрузка данных из " + sec.sheet + "...";
+    document.getElementById("counter").textContent = "Загрузка...";
+
+    try {
+      const url = GAS_URL + "?sheet=" + encodeURIComponent(sec.sheet);
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const text = await resp.text();
+      if (text.indexOf("Ошибка:") === 0) {
+        throw new Error(text);
+      }
+      const parsed = parseCSV(text);
+      if (parsed.length < 1) throw new Error("Пустой лист");
+
+      headers = parsed[0];
+      rows = parsed.slice(1);
+
+      const thead = document.getElementById("thead");
+      thead.innerHTML = "";
+      const trHead = document.createElement("tr");
+      headers.forEach(h => {
+        const th = document.createElement("th");
+        th.textContent = h;
+        trHead.appendChild(th);
       });
+      thead.appendChild(trHead);
+
+      statusEl.style.display = "none";
+      document.getElementById("dir-table").style.display = "table";
+      renderTable(rows);
+    } catch (err) {
+      statusEl.textContent = err.message;
+      document.getElementById("counter").textContent = "Ошибка";
+    }
   }
 
-  function filterRows() {
-    var q = document.getElementById("search").value.toLowerCase().trim();
-    if (!q) { render(rows); return; }
-    render(rows.filter(function(r) {
-      return r.some(function(cell) { return cell.toLowerCase().indexOf(q) !== -1; });
-    }));
-  }
-
-  var saved = localStorage.getItem("bt_auth_user");
-  if (saved) {
-    activeUserEmail = saved;
-    document.getElementById("user-email").textContent = "Вы вошли как: " + saved;
-    showScreen("menu");
-  }
+  document.getElementById("search").addEventListener("input", (e) => {
+    const q = e.target.value.toLowerCase().trim();
+    if (!q) { renderTable(rows); return; }
+    const filtered = rows.filter(r => r.some(cell => cell.toLowerCase().includes(q)));
+    renderTable(filtered);
+  });
 </script>
 </body>
-  </html>
+</html>
