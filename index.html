@@ -928,7 +928,7 @@
       tableFrag.appendChild(tr);
       } else {
       const card = document.createElement("div");
-      if (currentSheet === "tblAbonent") {
+      if (currentSheet === "tblAbonent" || currentSheet === "tblIPAdress") {
         card.className = "item-card item-card-collapsible";
         card.tabIndex = 0;
       } else {
@@ -1011,16 +1011,86 @@
 
         card.appendChild(gridDiv);
 
-        card.addEventListener("click", (e) => {
-          if (e.target.closest("a, .ip-chip, button")) return;
-          card.classList.toggle("is-expanded");
+      } else if (currentSheet === "tblIPAdress") {
+        const ipIdx = headers.findIndex(h => {
+          const ht = h.trim().toLowerCase();
+          return ht === "ipadress" || ht === "ip";
         });
-        card.addEventListener("keydown", (e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            card.classList.toggle("is-expanded");
-          }
+        const equipIdx = headers.findIndex(h => {
+          const ht = h.trim().toLowerCase();
+          return ht === "naimenovaniyeoborudovaniya" || ht.includes("naimenovaniye") || ht.includes("oborudovaniya");
         });
+
+        const ipVal = ipIdx >= 0 ? (r[ipIdx] || "") : "";
+        const equipVal = equipIdx >= 0 ? (r[equipIdx] || "") : "";
+
+        const topDiv = document.createElement("div");
+        topDiv.className = "item-card-top";
+
+        const mainDiv = document.createElement("div");
+        mainDiv.className = "item-card-main";
+
+        if (ipVal) {
+          const ipDiv = document.createElement("div");
+          ipDiv.appendChild(createCellContent(ipIdx >= 0 ? headers[ipIdx] : "IPAdress", ipVal));
+          mainDiv.appendChild(ipDiv);
+        } else {
+          const ipPlaceholder = document.createElement("div");
+          ipPlaceholder.className = "phone-placeholder";
+          ipPlaceholder.textContent = "Без IP-адреса";
+          mainDiv.appendChild(ipPlaceholder);
+        }
+
+        const equipDiv = document.createElement("div");
+        equipDiv.className = "item-card-abonent";
+        equipDiv.textContent = equipVal || "Без наименования оборудования";
+        mainDiv.appendChild(equipDiv);
+
+        topDiv.appendChild(mainDiv);
+
+        const actionsDiv = document.createElement("div");
+        actionsDiv.className = "item-card-actions";
+
+        if (hasIdCol && r[0] && !isFieldHidden(currentSheet, headers[0])) {
+          const badge = document.createElement("span");
+          badge.className = "item-badge";
+          badge.textContent = "#" + r[0];
+          actionsDiv.appendChild(badge);
+        }
+
+        const chevronWrap = document.createElement("div");
+        chevronWrap.className = "card-chevron-wrap";
+        chevronWrap.innerHTML = '<span class="card-chevron">▼</span>';
+        actionsDiv.appendChild(chevronWrap);
+
+        topDiv.appendChild(actionsDiv);
+        card.appendChild(topDiv);
+
+        const gridDiv = document.createElement("div");
+        gridDiv.className = "item-grid";
+
+        headers.forEach((hName, idx) => {
+          if (idx === ipIdx || idx === equipIdx || (hasIdCol && idx === 0) || isFieldHidden(currentSheet, hName)) return;
+          const val = r[idx] || "";
+          if (!val) return;
+
+          const rowDiv = document.createElement("div");
+          rowDiv.className = "item-row";
+
+          const labelDiv = document.createElement("div");
+          labelDiv.className = "item-label";
+          labelDiv.textContent = getFieldLabel(currentSheet, hName);
+
+          const valDiv = document.createElement("div");
+          valDiv.className = "item-val";
+          valDiv.appendChild(createCellContent(hName, val));
+
+          rowDiv.appendChild(labelDiv);
+          rowDiv.appendChild(valDiv);
+          gridDiv.appendChild(rowDiv);
+        });
+
+        card.appendChild(gridDiv);
 
       } else {
         let titleIdx = hasIdCol ? 1 : 0;
@@ -1081,6 +1151,19 @@
         });
 
         card.appendChild(gridDiv);
+      }
+
+      if (currentSheet === "tblAbonent" || currentSheet === "tblIPAdress") {
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("a, .ip-chip, button")) return;
+          card.classList.toggle("is-expanded");
+        });
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            card.classList.toggle("is-expanded");
+          }
+        });
       }
 
       cardsFrag.appendChild(card);
