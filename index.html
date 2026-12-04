@@ -736,6 +736,9 @@
       if (currentSheet === "tblCROSSPBX") {
         const npIdx = headers.findIndex(h => h.trim() === "NomerPary");
         if (npIdx >= 0) titleIdx = npIdx;
+      } else if (currentSheet === "tblCROSS") {
+        const paraIdx = headers.findIndex(h => h.trim() === "Para");
+        if (paraIdx >= 0) titleIdx = paraIdx;
       }
       if (isFieldHidden(currentSheet, headers[titleIdx])) {
         const visIdx = headers.findIndex((h, idx) => !(hasIdCol && idx === 0) && !isFieldHidden(currentSheet, h));
@@ -832,6 +835,12 @@
 
       headers = parsed[0];
       rows = parsed.slice(1);
+      if (sec.sheet === "tblCROSS") {
+        const paraCol = headers.findIndex(h => h.trim() === "Para");
+        if (paraCol >= 0) {
+          rows.sort((a, b) => (a[paraCol] || "").localeCompare(b[paraCol] || "", "ru", { numeric: true }));
+        }
+      }
 
       const thead = document.getElementById("thead");
       thead.innerHTML = "";
