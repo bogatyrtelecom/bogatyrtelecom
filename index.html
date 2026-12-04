@@ -694,8 +694,17 @@
     return isTodayDate(dataVal) && isUnchecked;
   }
 
+  function matchRoutersDefault(r) {
+    const idxDate = headers.findIndex(h => h.trim() === "DateStart");
+    const idxMark = headers.findIndex(h => h.trim() === "Mark");
+    const dateVal = idxDate >= 0 ? (r[idxDate] || "") : "";
+    const markVal = idxMark >= 0 ? (r[idxMark] || "").toLowerCase().trim() : "";
+    const isUnchecked = markVal === "" || markVal === "false" || markVal === "нет" || markVal === "no" || markVal === "0" || markVal === "ложь";
+    return isTodayDate(dateVal) && isUnchecked;
+  }
+
   function updateZayavkiPresetUI() {
-    if (currentSheet === "tblZayavki" || currentSheet === "tblTO") {
+    if (currentSheet === "tblZayavki" || currentSheet === "tblTO" || currentSheet === "tblRouters") {
       presetBar.style.display = "flex";
       if (zayavkiDefaultActive) {
         zayavkiDefaultBtn.classList.remove("off");
@@ -768,7 +777,7 @@
     const fieldIdxStr = filterFieldSelect.value;
     const filterVal = filterValueSelect.value;
 
-    const hasActiveFilter = q !== "" || (fieldIdxStr !== "" && filterVal !== "") || ((currentSheet === "tblZayavki" || currentSheet === "tblTO") && zayavkiDefaultActive);
+    const hasActiveFilter = q !== "" || (fieldIdxStr !== "" && filterVal !== "") || ((currentSheet === "tblZayavki" || currentSheet === "tblTO" || currentSheet === "tblRouters") && zayavkiDefaultActive);
     resetFiltersBtn.style.display = hasActiveFilter ? "inline-flex" : "none";
 
     const filtered = rows.filter(r => {
@@ -777,6 +786,9 @@
       }
       if (currentSheet === "tblTO" && zayavkiDefaultActive) {
         if (!matchTODefault(r)) return false;
+      }
+      if (currentSheet === "tblRouters" && zayavkiDefaultActive) {
+        if (!matchRoutersDefault(r)) return false;
       }
       if (fieldIdxStr !== "" && filterVal !== "") {
         const cell = (r[Number(fieldIdxStr)] || "").trim();
@@ -929,7 +941,7 @@
       }
     }
     currentSheet = sec.sheet;
-    zayavkiDefaultActive = (sec.sheet === "tblZayavki" || sec.sheet === "tblTO");
+    zayavkiDefaultActive = (sec.sheet === "tblZayavki" || sec.sheet === "tblTO" || sec.sheet === "tblRouters");
     updateZayavkiPresetUI();
 
     menuBox.style.display = "none";
