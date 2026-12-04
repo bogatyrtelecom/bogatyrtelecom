@@ -760,6 +760,9 @@
       } else if (currentSheet === "tblCROSS") {
         const paraIdx = headers.findIndex(h => h.trim() === "Para");
         if (paraIdx >= 0) titleIdx = paraIdx;
+      } else if (currentSheet === "tblCROSS") {
+        const paraIdx = headers.findIndex(h => h.trim() === "Para");
+        if (paraIdx >= 0) titleIdx = paraIdx;
       } else if (currentSheet === "tblOpticCROSS") {
         const portIdx = headers.findIndex(h => h.trim() === "PortNumber");
         if (portIdx >= 0) titleIdx = portIdx;
