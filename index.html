@@ -523,6 +523,9 @@
   }
 
   function createCellContent(headerName, cellVal) {
+    if (currentSheet === "tblUsers" && typeof cellVal === "string") {
+      cellVal = cellVal.replace(/\s+0?0:00:00$/, "").trim();
+    }
     if (isPhoneColumn(headerName, currentSheet) && cellVal && /\d{3,}/.test(cellVal)) {
       const a = document.createElement("a");
       a.className = "phone-link";
