@@ -667,8 +667,17 @@
     return isTodayZayav || isActiveStatus || isTodayUstran;
   }
 
+  function matchTODefault(r) {
+    const idxData = headers.findIndex(h => h.trim() === "DataOformleniya");
+    const idxMark = headers.findIndex(h => h.trim() === "TOOtmetkaOVipolnenii");
+    const dataVal = idxData >= 0 ? (r[idxData] || "") : "";
+    const markVal = idxMark >= 0 ? (r[idxMark] || "").toLowerCase().trim() : "";
+    const isUnchecked = markVal === "" || markVal === "false" || markVal === "нет" || markVal === "no" || markVal === "0" || markVal === "ложь";
+    return isTodayDate(dataVal) && isUnchecked;
+  }
+
   function updateZayavkiPresetUI() {
-    if (currentSheet === "tblZayavki") {
+    if (currentSheet === "tblZayavki" || currentSheet === "tblTO") {
       presetBar.style.display = "flex";
       if (zayavkiDefaultActive) {
         zayavkiDefaultBtn.classList.remove("off");
@@ -741,12 +750,15 @@
     const fieldIdxStr = filterFieldSelect.value;
     const filterVal = filterValueSelect.value;
 
-    const hasActiveFilter = q !== "" || (fieldIdxStr !== "" && filterVal !== "") || (currentSheet === "tblZayavki" && zayavkiDefaultActive);
+    const hasActiveFilter = q !== "" || (fieldIdxStr !== "" && filterVal !== "") || ((currentSheet === "tblZayavki" || currentSheet === "tblTO") && zayavkiDefaultActive);
     resetFiltersBtn.style.display = hasActiveFilter ? "inline-flex" : "none";
 
     const filtered = rows.filter(r => {
       if (currentSheet === "tblZayavki" && zayavkiDefaultActive) {
         if (!matchZayavkiDefault(r)) return false;
+      }
+      if (currentSheet === "tblTO" && zayavkiDefaultActive) {
+        if (!matchTODefault(r)) return false;
       }
       if (fieldIdxStr !== "" && filterVal !== "") {
         const cell = (r[Number(fieldIdxStr)] || "").trim();
@@ -899,7 +911,7 @@
       }
     }
     currentSheet = sec.sheet;
-    zayavkiDefaultActive = (sec.sheet === "tblZayavki");
+    zayavkiDefaultActive = (sec.sheet === "tblZayavki" || sec.sheet === "tblTO");
     updateZayavkiPresetUI();
 
     menuBox.style.display = "none";
