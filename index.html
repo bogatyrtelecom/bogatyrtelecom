@@ -228,7 +228,7 @@
 
     const HIDDEN_FIELDS = {
     "tblAbonent": ["LinDanie", "Gruppa"],
-    "tblUsers": ["UserPassword", "UserRole", "IIN"]
+    "tblUsers": ["ID", "UserName", "UserPassword", "UserRole", "IIN"]
   };
 
   function isFieldHidden(sheetName, fieldName) { const l = HIDDEN_FIELDS[sheetName]; return l ? l.includes((fieldName || "").trim()) : false; }
