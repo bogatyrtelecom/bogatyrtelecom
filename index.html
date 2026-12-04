@@ -292,6 +292,7 @@
     "tblZayavki.ZayavkiDataUstran": "Дата устранения",
     "tblZayavki.ZayavkiPrimechanie": "Примечание",
 
+    "tblCROSS.ATS": "АТС",
     "tblCROSS.GR": "ГР (группа)",
     "tblCROSS.Plint": "Плинт",
     "tblCROSS.Para": "Пара",
@@ -300,6 +301,7 @@
     "tblCROSS.Sostoyaniye": "Состояние",
     "tblCROSS.KrossShr": "Кросс / ШР",
 
+    "tblCROSSPBX.ATS": "АТС",
     "tblCROSSPBX.NomerShlyuza": "Номер шлюза",
     "tblCROSSPBX.NomerPorta": "Номер порта",
     "tblCROSSPBX.RaziyemPortovFXS": "Разъём портов FXS",
@@ -708,7 +710,7 @@
       gridDiv.className = "item-grid";
 
       headers.forEach((hName, idx) => {
-        if (idx === titleIdx || (hasIdCol && idx === 0) || isFieldHidden(currentSheet, hName)) return;
+        if ((idx === titleIdx && hName.trim() !== "ATS") || (hasIdCol && idx === 0) || isFieldHidden(currentSheet, hName)) return;
         const val = r[idx] || "";
         if (!val) return;
 
