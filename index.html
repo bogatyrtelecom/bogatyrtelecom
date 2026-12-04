@@ -687,7 +687,11 @@
       card.className = "item-card";
 
       const hasIdCol = headers.length > 1 && /^id$/i.test(headers[0].trim());
-      const titleIdx = hasIdCol ? 1 : 0;
+      let titleIdx = hasIdCol ? 1 : 0;
+      if (isFieldHidden(currentSheet, headers[titleIdx])) {
+        const visIdx = headers.findIndex((h, idx) => !(hasIdCol && idx === 0) && !isFieldHidden(currentSheet, h));
+        if (visIdx >= 0) titleIdx = visIdx;
+      }
       const titleText = r[titleIdx] || ("Запись #" + (r[0] || ""));
 
       const topDiv = document.createElement("div");
@@ -698,7 +702,7 @@
       titleDiv.appendChild(createCellContent(headers[titleIdx] || "", titleText));
       topDiv.appendChild(titleDiv);
 
-      if (hasIdCol && r[0]) {
+      if (hasIdCol && r[0] && !isFieldHidden(currentSheet, headers[0])) {
         const badge = document.createElement("span");
         badge.className = "item-badge";
         badge.textContent = "#" + r[0];
