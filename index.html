@@ -149,6 +149,77 @@
   .ip-chip:hover { background: var(--primary-soft); border-color: var(--primary-border); color: var(--primary); }
   .phone-link { display: inline-flex; align-items: center; gap: 5px; color: #065f46; background: #ecfdf5; border: 1px solid #a7f3d0; font-weight: 700; font-size: 13.5px; text-decoration: none; white-space: nowrap; padding: 4px 10px; border-radius: 8px; }
   .phone-link:hover { background: #d1fae5; }
+  .phone-placeholder { display: inline-flex; align-items: center; font-size: 13px; color: var(--text-muted); background: var(--surface-subtle); border: 1px dashed var(--border); padding: 3px 8px; border-radius: 8px; }
+
+  /* Collapsible cards for tblAbonent */
+  .item-card-collapsible {
+    cursor: pointer;
+    user-select: text;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  }
+  .item-card-collapsible:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--primary-border);
+  }
+  .item-card-collapsible:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  }
+  .item-card-collapsible:not(.is-expanded) .item-card-top {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+  .item-card-collapsible:not(.is-expanded) .item-grid {
+    display: none;
+  }
+  .item-card-collapsible.is-expanded .item-grid {
+    display: flex;
+  }
+  .item-card-main {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+  }
+  .item-card-abonent {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text-main);
+    word-break: break-word;
+  }
+  .item-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .card-chevron-wrap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    color: var(--text-muted);
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    transition: all 0.15s ease;
+  }
+  .item-card-collapsible:hover .card-chevron-wrap {
+    color: var(--primary);
+    border-color: var(--primary-border);
+    background: var(--primary-soft);
+  }
+  .card-chevron {
+    transition: transform 0.2s ease;
+  }
+  .item-card-collapsible.is-expanded .card-chevron {
+    transform: rotate(180deg);
+  }
   .status { text-align: center; padding: 32px 16px; background: var(--surface); border-radius: var(--radius-lg); border: 1px solid var(--border); color: var(--text-muted); font-size: 14px; }
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 500; box-shadow: var(--shadow-md); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 100; }
   .toast.show { opacity: 1; }
@@ -857,70 +928,161 @@
       tableFrag.appendChild(tr);
       } else {
       const card = document.createElement("div");
-      card.className = "item-card";
+      if (currentSheet === "tblAbonent") {
+        card.className = "item-card item-card-collapsible";
+        card.tabIndex = 0;
+      } else {
+        card.className = "item-card";
+      }
 
       const hasIdCol = headers.length > 1 && /^id$/i.test(headers[0].trim());
-      let titleIdx = hasIdCol ? 1 : 0;
-      if (currentSheet === "tblCROSSPBX") {
-        const npIdx = headers.findIndex(h => h.trim() === "NomerPary");
-        if (npIdx >= 0) titleIdx = npIdx;
-      } else if (currentSheet === "tblCROSS") {
-        const paraIdx = headers.findIndex(h => h.trim() === "Para");
-        if (paraIdx >= 0) titleIdx = paraIdx;
-      } else if (currentSheet === "tblCROSS") {
-        const paraIdx = headers.findIndex(h => h.trim() === "Para");
-        if (paraIdx >= 0) titleIdx = paraIdx;
-      } else if (currentSheet === "tblOpticCROSS") {
-        const portIdx = headers.findIndex(h => h.trim() === "PortNumber");
-        if (portIdx >= 0) titleIdx = portIdx;
+
+      if (currentSheet === "tblAbonent") {
+        const telIdx = headers.findIndex(h => h.trim() === "Telefon");
+        const abonentIdx = headers.findIndex(h => h.trim() === "Abonent");
+        const telVal = telIdx >= 0 ? (r[telIdx] || "") : "";
+        const abonentVal = abonentIdx >= 0 ? (r[abonentIdx] || "") : "";
+
+        const topDiv = document.createElement("div");
+        topDiv.className = "item-card-top";
+
+        const mainDiv = document.createElement("div");
+        mainDiv.className = "item-card-main";
+
+        if (telVal) {
+          const phoneDiv = document.createElement("div");
+          phoneDiv.appendChild(createCellContent("Telefon", telVal));
+          mainDiv.appendChild(phoneDiv);
+        } else {
+          const phPlaceholder = document.createElement("div");
+          phPlaceholder.className = "phone-placeholder";
+          phPlaceholder.textContent = "Без номера";
+          mainDiv.appendChild(phPlaceholder);
+        }
+
+        const abonentDiv = document.createElement("div");
+        abonentDiv.className = "item-card-abonent";
+        abonentDiv.textContent = abonentVal || "Без имени абонента";
+        mainDiv.appendChild(abonentDiv);
+
+        topDiv.appendChild(mainDiv);
+
+        const actionsDiv = document.createElement("div");
+        actionsDiv.className = "item-card-actions";
+
+        if (hasIdCol && r[0] && !isFieldHidden(currentSheet, headers[0])) {
+          const badge = document.createElement("span");
+          badge.className = "item-badge";
+          badge.textContent = "#" + r[0];
+          actionsDiv.appendChild(badge);
+        }
+
+        const chevronWrap = document.createElement("div");
+        chevronWrap.className = "card-chevron-wrap";
+        chevronWrap.innerHTML = '<span class="card-chevron">▼</span>';
+        actionsDiv.appendChild(chevronWrap);
+
+        topDiv.appendChild(actionsDiv);
+        card.appendChild(topDiv);
+
+        const gridDiv = document.createElement("div");
+        gridDiv.className = "item-grid";
+
+        headers.forEach((hName, idx) => {
+          if (idx === telIdx || idx === abonentIdx || (hasIdCol && idx === 0) || isFieldHidden(currentSheet, hName)) return;
+          const val = r[idx] || "";
+          if (!val) return;
+
+          const rowDiv = document.createElement("div");
+          rowDiv.className = "item-row";
+
+          const labelDiv = document.createElement("div");
+          labelDiv.className = "item-label";
+          labelDiv.textContent = getFieldLabel(currentSheet, hName);
+
+          const valDiv = document.createElement("div");
+          valDiv.className = "item-val";
+          valDiv.appendChild(createCellContent(hName, val));
+
+          rowDiv.appendChild(labelDiv);
+          rowDiv.appendChild(valDiv);
+          gridDiv.appendChild(rowDiv);
+        });
+
+        card.appendChild(gridDiv);
+
+        card.addEventListener("click", (e) => {
+          if (e.target.closest("a, .ip-chip, button")) return;
+          card.classList.toggle("is-expanded");
+        });
+        card.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            card.classList.toggle("is-expanded");
+          }
+        });
+
+      } else {
+        let titleIdx = hasIdCol ? 1 : 0;
+        if (currentSheet === "tblCROSSPBX") {
+          const npIdx = headers.findIndex(h => h.trim() === "NomerPary");
+          if (npIdx >= 0) titleIdx = npIdx;
+        } else if (currentSheet === "tblCROSS") {
+          const paraIdx = headers.findIndex(h => h.trim() === "Para");
+          if (paraIdx >= 0) titleIdx = paraIdx;
+        } else if (currentSheet === "tblOpticCROSS") {
+          const portIdx = headers.findIndex(h => h.trim() === "PortNumber");
+          if (portIdx >= 0) titleIdx = portIdx;
+        }
+        if (isFieldHidden(currentSheet, headers[titleIdx])) {
+          const visIdx = headers.findIndex((h, idx) => !(hasIdCol && idx === 0) && !isFieldHidden(currentSheet, h));
+          if (visIdx >= 0) titleIdx = visIdx;
+        }
+        const titleText = r[titleIdx] || ("Запись #" + (r[0] || ""));
+
+        const topDiv = document.createElement("div");
+        topDiv.className = "item-card-top";
+
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "item-card-title";
+        titleDiv.appendChild(createCellContent(headers[titleIdx] || "", titleText));
+        topDiv.appendChild(titleDiv);
+
+        if (hasIdCol && r[0] && !isFieldHidden(currentSheet, headers[0])) {
+          const badge = document.createElement("span");
+          badge.className = "item-badge";
+          badge.textContent = "#" + r[0];
+          topDiv.appendChild(badge);
+        }
+        card.appendChild(topDiv);
+
+        const gridDiv = document.createElement("div");
+        gridDiv.className = "item-grid";
+
+        headers.forEach((hName, idx) => {
+          if ((idx === titleIdx && hName.trim() !== "ATS") || (hasIdCol && idx === 0) || isFieldHidden(currentSheet, hName)) return;
+          const val = r[idx] || "";
+          if (!val) return;
+
+          const rowDiv = document.createElement("div");
+          rowDiv.className = "item-row";
+
+          const labelDiv = document.createElement("div");
+          labelDiv.className = "item-label";
+          labelDiv.textContent = getFieldLabel(currentSheet, hName);
+
+          const valDiv = document.createElement("div");
+          valDiv.className = "item-val";
+          valDiv.appendChild(createCellContent(hName, val));
+
+          rowDiv.appendChild(labelDiv);
+          rowDiv.appendChild(valDiv);
+          gridDiv.appendChild(rowDiv);
+        });
+
+        card.appendChild(gridDiv);
       }
-      if (isFieldHidden(currentSheet, headers[titleIdx])) {
-        const visIdx = headers.findIndex((h, idx) => !(hasIdCol && idx === 0) && !isFieldHidden(currentSheet, h));
-        if (visIdx >= 0) titleIdx = visIdx;
-      }
-      const titleText = r[titleIdx] || ("Запись #" + (r[0] || ""));
 
-      const topDiv = document.createElement("div");
-      topDiv.className = "item-card-top";
-
-      const titleDiv = document.createElement("div");
-      titleDiv.className = "item-card-title";
-      titleDiv.appendChild(createCellContent(headers[titleIdx] || "", titleText));
-      topDiv.appendChild(titleDiv);
-
-      if (hasIdCol && r[0] && !isFieldHidden(currentSheet, headers[0])) {
-        const badge = document.createElement("span");
-        badge.className = "item-badge";
-        badge.textContent = "#" + r[0];
-        topDiv.appendChild(badge);
-      }
-      card.appendChild(topDiv);
-
-      const gridDiv = document.createElement("div");
-      gridDiv.className = "item-grid";
-
-      headers.forEach((hName, idx) => {
-        if ((idx === titleIdx && hName.trim() !== "ATS") || (hasIdCol && idx === 0) || isFieldHidden(currentSheet, hName)) return;
-        const val = r[idx] || "";
-        if (!val) return;
-
-        const rowDiv = document.createElement("div");
-        rowDiv.className = "item-row";
-
-        const labelDiv = document.createElement("div");
-        labelDiv.className = "item-label";
-        labelDiv.textContent = getFieldLabel(currentSheet, hName);
-
-        const valDiv = document.createElement("div");
-        valDiv.className = "item-val";
-        valDiv.appendChild(createCellContent(hName, val));
-
-        rowDiv.appendChild(labelDiv);
-        rowDiv.appendChild(valDiv);
-        gridDiv.appendChild(rowDiv);
-      });
-
-      card.appendChild(gridDiv);
       cardsFrag.appendChild(card);
       }
     }
