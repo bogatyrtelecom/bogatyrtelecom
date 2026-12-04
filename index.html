@@ -698,9 +698,9 @@
   }
 
   async function openSection(sec) {
-    if (sec.sheet === "tblUsers") {
-      const pass = prompt("Введите пароль для доступа в раздел «Сотрудники»:");
-      if (pass !== "350780") {
+    if (sec.sheet === "tblUsers" || sec.sheet === "tblMobileNumbers") {
+      const pass = prompt("Введите пароль для доступа в раздел «" + sec.title + "»:");
+      if (pass !== "STk_223080") {
         if (pass !== null) alert("Неверный пароль доступа!");
         return;
       }
