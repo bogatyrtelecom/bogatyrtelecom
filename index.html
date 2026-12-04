@@ -688,6 +688,10 @@
 
       const hasIdCol = headers.length > 1 && /^id$/i.test(headers[0].trim());
       let titleIdx = hasIdCol ? 1 : 0;
+      if (currentSheet === "tblCROSSPBX") {
+        const npIdx = headers.findIndex(h => h.trim() === "NomerPary");
+        if (npIdx >= 0) titleIdx = npIdx;
+      }
       if (isFieldHidden(currentSheet, headers[titleIdx])) {
         const visIdx = headers.findIndex((h, idx) => !(hasIdCol && idx === 0) && !isFieldHidden(currentSheet, h));
         if (visIdx >= 0) titleIdx = visIdx;
