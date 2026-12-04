@@ -840,6 +840,11 @@
         if (paraCol >= 0) {
           rows.sort((a, b) => (a[paraCol] || "").localeCompare(b[paraCol] || "", "ru", { numeric: true }));
         }
+      } else if (sec.sheet === "tblCROSSPBX") {
+        const npCol = headers.findIndex(h => h.trim() === "NomerPary");
+        if (npCol >= 0) {
+          rows.sort((a, b) => (a[npCol] || "").localeCompare(b[npCol] || "", "ru", { numeric: true }));
+        }
       }
 
       const thead = document.getElementById("thead");
