@@ -739,6 +739,9 @@
       } else if (currentSheet === "tblCROSS") {
         const paraIdx = headers.findIndex(h => h.trim() === "Para");
         if (paraIdx >= 0) titleIdx = paraIdx;
+      } else if (currentSheet === "tblOpticCROSS") {
+        const portIdx = headers.findIndex(h => h.trim() === "PortNumber");
+        if (portIdx >= 0) titleIdx = portIdx;
       }
       if (isFieldHidden(currentSheet, headers[titleIdx])) {
         const visIdx = headers.findIndex((h, idx) => !(hasIdCol && idx === 0) && !isFieldHidden(currentSheet, h));
@@ -839,6 +842,11 @@
         const paraCol = headers.findIndex(h => h.trim() === "Para");
         if (paraCol >= 0) {
           rows.sort((a, b) => (a[paraCol] || "").localeCompare(b[paraCol] || "", "ru", { numeric: true }));
+        }
+      } else if (sec.sheet === "tblOpticCROSS") {
+        const portCol = headers.findIndex(h => h.trim() === "PortNumber");
+        if (portCol >= 0) {
+          rows.sort((a, b) => (a[portCol] || "").localeCompare(b[portCol] || "", "ru", { numeric: true }));
         }
       } else if (sec.sheet === "tblCROSSPBX") {
         const npCol = headers.findIndex(h => h.trim() === "NomerPary");
