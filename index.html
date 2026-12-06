@@ -755,11 +755,12 @@
     const dd = String(now.getDate()).padStart(2, "0");
     const mm = String(now.getMonth() + 1).padStart(2, "0");
     const yyyy = String(now.getFullYear());
-    const dSlash = `${dd}/${mm}/${yyyy}`;
     const dDot = `${dd}.${mm}.${yyyy}`;
+    const dUsSlash = `${mm}/${dd}/${yyyy}`;
     const dIso = `${yyyy}-${mm}-${dd}`;
-    const s = val.trim();
-    return s.startsWith(dSlash) || s.startsWith(dDot) || s.startsWith(dIso);
+    const s = String(val).trim();
+    const fmt = formatDisplayDate(s);
+    return fmt.startsWith(dDot) || s.startsWith(dUsSlash) || s.startsWith(dDot) || s.startsWith(dIso);
   }
 
   function matchZayavkiDefault(r) {
