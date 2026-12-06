@@ -707,9 +707,9 @@
       const time = m[4] ? m[4].replace(/^0?0:00:00$/, "").trim() : "";
       return time ? `${dd}.${mm}.${yyyy} ${time}` : `${dd}.${mm}.${yyyy}`;
     }
-    m = t.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:\s+(\d{1,2}:\d{2}(?::\d{2})?))?$/);
+    m = t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}:\d{2}(?::\d{2})?))?$/);
     if (m) {
-      const dd = m[1].padStart(2, "0"), mm = m[2].padStart(2, "0"), yyyy = m[3];
+      const mm = m[1].padStart(2, "0"), dd = m[2].padStart(2, "0"), yyyy = m[3];
       const time = m[4] ? m[4].replace(/^0?0:00:00$/, "").trim() : "";
       return time ? `${dd}.${mm}.${yyyy} ${time}` : `${dd}.${mm}.${yyyy}`;
     }
