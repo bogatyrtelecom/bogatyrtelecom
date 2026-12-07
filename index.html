@@ -1253,7 +1253,7 @@
         card.appendChild(gridDiv);
       }
 
-      if (currentSheet === "tblAbonent" || currentSheet === "tblIPAdress") {
+      if (currentSheet === "tblAbonent" || currentSheet === "tblIPAdress" || currentSheet === "tblCROSS") {
         card.addEventListener("click", (e) => {
           if (e.target.closest("a, .ip-chip, button")) return;
           card.classList.toggle("is-expanded");
