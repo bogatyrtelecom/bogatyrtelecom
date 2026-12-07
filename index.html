@@ -954,7 +954,7 @@
       tableFrag.appendChild(tr);
       } else {
       const card = document.createElement("div");
-      if (currentSheet === "tblAbonent" || currentSheet === "tblIPAdress") {
+      if (currentSheet === "tblAbonent" || currentSheet === "tblIPAdress" || currentSheet === "tblCROSS") {
         card.className = "item-card item-card-collapsible";
         card.tabIndex = 0;
       } else {
@@ -1097,6 +1097,80 @@
 
         headers.forEach((hName, idx) => {
           if (idx === ipIdx || idx === equipIdx || (hasIdCol && idx === 0) || isFieldHidden(currentSheet, hName)) return;
+          const val = r[idx] || "";
+          if (!val) return;
+
+          const rowDiv = document.createElement("div");
+          rowDiv.className = "item-row";
+
+          const labelDiv = document.createElement("div");
+          labelDiv.className = "item-label";
+          labelDiv.textContent = getFieldLabel(currentSheet, hName);
+
+          const valDiv = document.createElement("div");
+          valDiv.className = "item-val";
+          valDiv.appendChild(createCellContent(hName, val));
+
+          rowDiv.appendChild(labelDiv);
+          rowDiv.appendChild(valDiv);
+          gridDiv.appendChild(rowDiv);
+        });
+
+        card.appendChild(gridDiv);
+
+      } else if (currentSheet === "tblCROSS") {
+        const paraIdx = headers.findIndex(h => h.trim() === "Para");
+        const telIdx = headers.findIndex(h => h.trim() === "Telefon");
+        const paraVal = paraIdx >= 0 ? (r[paraIdx] || "") : "";
+        const telVal = telIdx >= 0 ? (r[telIdx] || "") : "";
+
+        const topDiv = document.createElement("div");
+        topDiv.className = "item-card-top";
+
+        const mainDiv = document.createElement("div");
+        mainDiv.className = "item-card-main";
+
+        const titleDiv = document.createElement("div");
+        titleDiv.className = "item-card-title";
+        titleDiv.textContent = paraVal || ("Запись #" + (r[0] || ""));
+        mainDiv.appendChild(titleDiv);
+
+        if (telVal) {
+          const phoneDiv = document.createElement("div");
+          phoneDiv.appendChild(createCellContent("Telefon", telVal));
+          mainDiv.appendChild(phoneDiv);
+        } else {
+          const phPlaceholder = document.createElement("div");
+          phPlaceholder.className = "phone-placeholder";
+          phPlaceholder.textContent = "Без телефона";
+          mainDiv.appendChild(phPlaceholder);
+        }
+
+        topDiv.appendChild(mainDiv);
+
+        const actionsDiv = document.createElement("div");
+        actionsDiv.className = "item-card-actions";
+
+        if (hasIdCol && r[0] && !isFieldHidden(currentSheet, headers[0])) {
+          const badge = document.createElement("span");
+          badge.className = "item-badge";
+          badge.textContent = "#" + r[0];
+          actionsDiv.appendChild(badge);
+        }
+
+        const chevronWrap = document.createElement("div");
+        chevronWrap.className = "card-chevron-wrap";
+        chevronWrap.innerHTML = '<span class="card-chevron">▼</span>';
+        actionsDiv.appendChild(chevronWrap);
+
+        topDiv.appendChild(actionsDiv);
+        card.appendChild(topDiv);
+
+        const gridDiv = document.createElement("div");
+        gridDiv.className = "item-grid";
+
+        headers.forEach((hName, idx) => {
+          if (idx === paraIdx || idx === telIdx || (hasIdCol && idx === 0) || isFieldHidden(currentSheet, hName)) return;
           const val = r[idx] || "";
           if (!val) return;
 
