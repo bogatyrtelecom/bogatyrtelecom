@@ -782,21 +782,12 @@
 
   function matchZayavkiDefault(r) {
     const idxDataZayav = headers.findIndex(h => h.trim() === "ZayavkiDataZayav");
-    const idxStatus = headers.findIndex(h => h.trim() === "ZayavkiStatus");
     const idxDataUstran = headers.findIndex(h => h.trim() === "ZayavkiDataUstran");
-
+    const idxStatus = headers.findIndex(h => h.trim() === "ZayavkiStatus");
     const dataZayav = idxDataZayav >= 0 ? (r[idxDataZayav] || "") : "";
-    const status = idxStatus >= 0 ? (r[idxStatus] || "").toLowerCase().trim() : "";
     const dataUstran = idxDataUstran >= 0 ? (r[idxDataUstran] || "") : "";
-
-    const isTodayZayav = isTodayDate(dataZayav);
-    const isActiveStatus =
-      status.includes("в работе") ||
-      status.includes("переходящая заявка (на следующий день)") ||
-      status.includes("переходящ");
-    const isTodayUstran = isTodayDate(dataUstran);
-
-    return isTodayZayav || isActiveStatus || isTodayUstran;
+    const status = idxStatus >= 0 ? (r[idxStatus] || "").replace(/\s+/g, " ").toLowerCase().trim() : "";
+    return isTodayDate(dataZayav) || isTodayDate(dataUstran) || status === "в работе (у исполнителя)" || status === "переходящая заявка (на следующий день)";
   }
 
   function matchTODefault(r) {
